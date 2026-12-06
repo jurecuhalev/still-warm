@@ -1,5 +1,5 @@
-import { roundAt, phaseAt, warmthAt, jumpPose, shooPose } from './timing.mjs?v=5';
-import { createRoom } from './room.mjs?v=5';
+import { roundAt, phaseAt, warmthAt, cuddlePose, shooPose } from './timing.mjs?v=6';
+import { createRoom } from './room.mjs?v=6';
 
 const get = id => document.getElementById(id);
 const root = get('play');
@@ -9,7 +9,7 @@ const slow = get('gentle');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const storageKey = 'still-warm-3d-best-v1';
 const startPose = { travel: 0, lift: 0 };
-const endPose = { travel: 1, lift: 0 };
+const endPose = { travel: 1, lift: 0, progress: 1, curl: 1 };
 const messages = {
   idle: ['Definitely asleep.', 'One eye on the couch. Wait for the human to leave, then pounce.', 'Begin heist', 'KASPI CAM'],
   waiting: ['Nothing to see here.', 'Kaspi’s pretending to nap. Watch for the mug.', 'Pounce', 'OCCUPIED'],
@@ -61,15 +61,15 @@ function reportEnd(next, now, score=0) {
     best[key]=Math.max(best[key],score);
     try { localStorage.setItem(storageKey,JSON.stringify(best)); } catch (_) {}
     showRecord();
-    display(next,score+'% warmth. '+(record?'New best. ':'')+(score>=85?'Prime napping temperature.':'Still worth it.'));
+    display(next,score+'% warmth. '+(record?'New best. ':'')+(score>=85?'Prime cuddling temperature.':'Still worth it.'));
     heat(score);
     if(motion.matches) room.setState(next,null,endPose,now);
     else {
       jumpAt=now;
       function animate() {
         const t=performance.now();
-        const p=Math.min(1,(t-jumpAt)/575);
-        room.setState(next,p<1?old:null,p===1?endPose:{...jumpPose(p),progress:p},t);
+        const p=Math.min(1,(t-jumpAt)/1260);
+        room.setState(next,p<1?old:null,p===1?endPose:cuddlePose(p),t);
         if(p<1) frame=requestAnimationFrame(animate);
         else jumpAt=null;
       }

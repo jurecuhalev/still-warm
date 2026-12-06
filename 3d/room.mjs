@@ -1,13 +1,13 @@
-import { createKaspi } from './kaspi.mjs?v=5';
+import { createKaspi } from './kaspi.mjs?v=6';
 
 export function createRoom(T, canvas, reduceMotion) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'low-power' });
   renderer.outputColorSpace = T.SRGBColorSpace;
-  renderer.setClearColor(0x779078);
+  renderer.setClearColor(0xb9a893);
   const scene = new T.Scene();
-  scene.add(new T.HemisphereLight(0xffefd0, 0x7d777e, 2.45));
-  const sun = new T.DirectionalLight(0xffe6bc, 2.05);
-  sun.position.set(-3, 5, 2);
+  scene.add(new T.HemisphereLight(0xffead2, 0x72667b, 1.77));
+  const sun = new T.DirectionalLight(0xffd5a1, 2.25);
+  sun.position.set(-4.2, 4.1, -1.6);
   scene.add(sun);
 
   const camera = new T.PerspectiveCamera(54, 1, .035, 30);
@@ -20,9 +20,23 @@ export function createRoom(T, canvas, reduceMotion) {
   const aim = new T.Vector3();
   const ray = new T.Raycaster();
   const cursor = new T.Vector2();
+  function weave() {
+    const tile=document.createElement('canvas');tile.width=tile.height=64;
+    const ctx=tile.getContext('2d');
+    ctx.fillStyle='#ded9d1';ctx.fillRect(0,0,64,64);
+    for(let i=0;i<64;i+=4) {
+      ctx.fillStyle=i%8?'#ddd7ce':'#ede7dd';ctx.fillRect(i,0,1.3,64);
+      ctx.fillStyle=i%8?'#bdb7ad35':'#ffffff43';ctx.fillRect(0,i,64,1.6);
+    }
+    const tex=new T.CanvasTexture(tile);tex.colorSpace=T.SRGBColorSpace;
+    tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(3.8,3.8);
+    tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex;
+  }
+  const fabric=weave();
+  const clothColors=new Set([0x8db7bd,0x7daab4,0x7ca3ae,0x739da6,0xd18d75,0xb87663,0xe9aa76,0xd4aa70,0xb5aca6,0xead6b2,0xdbad7e]);
   const materials = new Map();
   function mat(color) {
-    if (!materials.has(color)) materials.set(color, new T.MeshStandardMaterial({ color, roughness: .88 }));
+    if (!materials.has(color)) materials.set(color, new T.MeshStandardMaterial({ color, roughness:.90,map:clothColors.has(color)?fabric:null }));
     return materials.get(color);
   }
   const geoBox = new T.BoxGeometry(1, 1, 1);
@@ -53,15 +67,33 @@ export function createRoom(T, canvas, reduceMotion) {
     const mesh = new T.Mesh(geometry,mat(color)); mesh.position.set(x,y,z); p.add(mesh); return mesh;
   }
   function contact(x,z,rx,rz,opacity) {
-    const geo = new T.CircleGeometry(1,32);
-    const mesh = new T.Mesh(geo,new T.MeshBasicMaterial({ color:0x3f3a43, transparent:true, opacity, depthWrite:false }));
+    const geo = new T.PlaneGeometry(2,2);
+    const mesh = new T.Mesh(geo,new T.MeshBasicMaterial({ color:0x493946,map:shadowTexture,transparent:true,opacity,depthWrite:false }));
     mesh.rotation.x = -Math.PI / 2; mesh.scale.set(rx,rz,1); mesh.position.set(x,.023,z); scene.add(mesh); return mesh;
   }
 
-  box(scene,0x956d53,[13,.08,12],[0,-.045,1]);
-  box(scene,0x748e78,[11,4.2,.12],[0,2.1,-3.04]);
-  box(scene,0x617d6e,[.12,4.2,9],[4.32,2.1,.78]);
-  box(scene,0x506756,[10,.13,.09],[0,.065,-2.945]);
+  const shadowTile=document.createElement('canvas');shadowTile.width=shadowTile.height=64;
+  const shade=shadowTile.getContext('2d'), gradient=shade.createRadialGradient(32,32,1,32,32,32);
+  gradient.addColorStop(0,'rgba(255,255,255,1)');gradient.addColorStop(.55,'rgba(255,255,255,.7)');gradient.addColorStop(1,'rgba(255,255,255,0)');
+  shade.fillStyle=gradient;shade.fillRect(0,0,64,64);
+  const shadowTexture=new T.CanvasTexture(shadowTile);
+  box(scene,0xa67d5f,[13,.08,12],[0,-.045,1]);
+  box(scene,0xb6b9a2,[11,4.2,.12],[0,2.1,-3.04]);
+  box(scene,0x9ca99c,[.12,4.2,9],[4.32,2.1,.78]);
+  box(scene,0xe1ceae,[10,.145,.09],[0,.071,-2.945]);
+  box(scene,0xb9a78c,[10,.022,.097],[0,.148,-2.947]);
+
+  // A soft-edged patch of afternoon light, baked as a small colored mask.
+  const lightTile=document.createElement('canvas');lightTile.width=lightTile.height=96;
+  const ink=lightTile.getContext('2d');
+  ink.filter='blur(3px)';ink.fillStyle='rgba(255,255,255,.85)';
+  ink.fillRect(5,5,39,39);ink.fillRect(51,5,40,39);
+  ink.fillRect(5,51,39,40);ink.fillRect(51,51,40,40);
+  const lightMap=new T.CanvasTexture(lightTile);
+  const sunPatch=new T.Mesh(new T.PlaneGeometry(2.6,1.8),new T.MeshBasicMaterial({
+    color:0xffe1ad,map:lightMap,transparent:true,opacity:.32,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,
+  }));
+  sunPatch.rotation.set(-Math.PI/2,0,-.48);sunPatch.position.set(-1.68,.016,.28);scene.add(sunPatch);
   for(let ix=-9;ix<=9;ix++) {
     const x=ix*.51;
     box(scene,0x765643,[.014,.008,10],[x,.004,1.3]);
@@ -92,6 +124,19 @@ export function createRoom(T, canvas, reduceMotion) {
   box(windowFrame,0xe6bc79,[.043,.85,.045],[0,0,.14]);
   box(windowFrame,0xbc8e58,[1.43,.058,.22],[0,-.49,.10]);
 
+  // Pleated linen catches the side light over the recessed sill.
+  for(const x of [-2.46,-.82]) {
+    const curtainGeo=new T.PlaneGeometry(.31,1.42,14,9);
+    const p=curtainGeo.getAttribute('position');
+    for(let i=0;i<p.count;i++) {
+      const px=p.getX(i), y=p.getY(i);
+      p.setXYZ(i,px*(1+(y+.71)*.05),y+Math.cos(px*41)*.012*(1-y),Math.cos(px*55)*.047);
+    }
+    curtainGeo.computeVertexNormals();
+    const linen=new T.Mesh(curtainGeo,new T.MeshStandardMaterial({color:0xead6b2,map:fabric,roughness:.96,side:T.DoubleSide}));
+    linen.position.set(x,1.78,-2.76);scene.add(linen);
+  }
+  box(scene,0x8d6856,[2.10,.042,.054],[-1.64,2.478,-2.70]);
   const picture=group(scene,1.34,1.8,-2.94);
   box(picture,0x815b55,[.67,.65,.085],[0,0,.024]);
   box(picture,0xe3c48e,[.56,.54,.035],[0,0,.08]);
@@ -114,7 +159,24 @@ export function createRoom(T, canvas, reduceMotion) {
   pillow.rotation.z=-.22; pillow.rotation.x=-.17;
   for(let i=0;i<5;i++) box(pillow,0xe6c78c,[.018,.33,.007],[-.13+i*.064,0,.083]).rotation.z=-.19;
 
-  const toy=group(couch,.79,.69,.19);
+  // A woven throw drapes over the arm-side cushion and folds down the couch front.
+  const blanketGeo=new T.PlaneGeometry(1,1,17,18);
+  const clothPositions=blanketGeo.getAttribute('position');
+  for(let i=0;i<clothPositions.count;i++) {
+    const u=clothPositions.getX(i), t=.5-clothPositions.getY(i);
+    const fall=T.MathUtils.smoothstep(t,.71,1);
+    const depth=t<.69?-.17+t/.69*.73:.56+(t-.69)/.31*.096;
+    clothPositions.setXYZ(i,.82+u*.64,.682-fall*.42+Math.sin(u*19+t*4)*(.006+.016*fall),depth);
+  }
+  blanketGeo.computeVertexNormals();
+  const blanketMat=mat(0xdbad7e).clone();blanketMat.side=T.DoubleSide;
+  couch.add(new T.Mesh(blanketGeo,blanketMat));
+  for(let i=0;i<13;i++) {
+    const edge=box(couch,0xe9bf91,[.013,.064,.010],[.53+i*.047,.235,.657]);
+    edge.rotation.z=Math.sin(i*1.7)*.15;
+  }
+
+  const toy=group(couch,.08,.682,.08);
   ball(toy,0xa89b98,[.15,.10,.10],[0,0,0]);
   ball(toy,0xb5aca6,[.115,.115,.10],[.12,.08,0]);
   ball(toy,0xb5aca6,[.052,.07,.048],[.095,.168,0]);
@@ -156,6 +218,26 @@ export function createRoom(T, canvas, reduceMotion) {
     lamp.add(new T.Line(new T.BufferGeometry().setFromPoints([
       new T.Vector3(.203*c,1.93,.203*d),new T.Vector3(.354*c,1.57,.354*d),
     ]),new T.LineBasicMaterial({color:0xb08557,transparent:true,opacity:.35})));
+  }
+
+  // Small lived-in details, built as original geometry rather than imported assets.
+  const shelf=group(scene,2.82,0,-2.56);
+  for(const x of [-.38,.38]) rounded(shelf,0xa57b63,.065,.88,.40,x,.47,0,.018);
+  for(const y of [.10,.43,.89]) rounded(shelf,0xbd9675,.84,.075,.46,0,y,0,.022);
+  for(let i=0;i<6;i++) {
+    const h=.19+(i%3)*.039;
+    const c=[0xb07865,0x829284,0xe3b678,0x8f858d,0xc09878,0xb7af89][i];
+    const book=rounded(shelf,c,.066,h,.177,-.275+i*.085,.475+h/2,.063,.008);
+    if(i===5) book.rotation.z=-.16;
+    box(shelf,0xf0d5ac,[.04,.012,.008],[-.275+i*.085,.47+h*.63,.155]);
+  }
+  ovalOnShelf();
+  function ovalOnShelf() {
+    const bowl=ball(shelf,0xdab295,[.163,.057,.118],[-.13,.955,.008]);
+    bowl.rotation.z=-.04;
+    const vase=ball(shelf,0x879a91,[.082,.109,.081],[.21,1.012,.025]);
+    vase.rotation.z=-.09;
+    column(shelf,0x819189,[.033,.056,.035],[.21,1.112,.022]);
   }
 
   const human=group(scene,-.68,0,-1.41);
@@ -230,6 +312,10 @@ export function createRoom(T, canvas, reduceMotion) {
     camera.position.lerpVectors(floorView,seatView,follow);
     camera.position.y+=pose.lift*.125;
     const p=pose.progress??(phase==='won'?1:0);
+    const curl=pose.curl||0;
+    camera.position.y+=curl*.30;
+    camera.position.x+=curl*.36;
+    camera.position.z-=curl*.185;
     aim.lerpVectors(floorAim,seatAim,follow);
     camera.lookAt(aim);
     dog.position.lerpVectors(start,cushionTop,pose.travel);
@@ -279,14 +365,18 @@ export function createRoom(T, canvas, reduceMotion) {
     const nap=phase==='idle'||phase==='waiting'?1:winding?1-cue*.25:waking?1-wake:
       phase==='late'?.94:sentBack?Math.max(0,(1-pose.travel*2)*(1-pose.lift)) : 0;
     poseKaspi({
-      nap, alert:winding?.45+cue*.55:phase==='waiting'?.28:phase==='idle'?.20:0,
+      nap:Math.max(nap,curl*.34), curl, alert:winding?.45+cue*.55:phase==='waiting'?.28:phase==='idle'?.20:0,
       crouch:wake*.33+thump*.40, jump:pose.lift, stretch:pose.lift,
       rest:turn*.88, tilt:sentBack?.78*(1-pose.travel):phase==='late'?-.55:turn*.64,
       tick:reduceMotion?0:now/1000,
     });
     cushion.scale.y=1-thump*.16;
-    toy.position.y=.69+thump*.08;
-    toy.rotation.z=thump*.21;
+    toy.position.x=.08-curl*1.03;
+    toy.position.z=.08+curl*.218;
+    toy.position.y=.682+thump*.08+curl*.022+Math.sin(curl*Math.PI)*.035;
+    toy.rotation.y=-curl*2.35;
+    toy.rotation.z=thump*.21-curl*.13;
+    toy.scale.setScalar(1-curl*.17);
     sparkMat.opacity=1-burst;
     for(let i=0;i<dust.length;i++) {
       const particle=dust[i];

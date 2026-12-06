@@ -27,3 +27,15 @@ export function shooPose(t) {
   const wave=Math.max(0,1-Math.abs(p-.49)/.29);
   return {travel,lift,shoo:wave};
 }
+
+export function cuddlePose(value) {
+  const t=Math.max(0,Math.min(1,value));
+  const takeoff=.47;
+  if(t<takeoff) {
+    const progress=t/takeoff;
+    return {...jumpPose(progress),progress,curl:0};
+  }
+  const progress=1;
+  const x=Math.max(0,Math.min(1,(t-.52)/.48));
+  return {travel:1,lift:0,progress,curl:x*x*(3-2*x)};
+}

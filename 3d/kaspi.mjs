@@ -18,7 +18,7 @@ export function createKaspi(T) {
   function loft(parent,profile,sides,paint) {
     const ridge=new T.CatmullRomCurve3(profile.map(([z,y,rx])=>new T.Vector3(z,y,rx)));
     const radius=new T.CatmullRomCurve3(profile.map(([z,y,rx,ry])=>new T.Vector3(z,ry,0)));
-    const steps=(profile.length-1)*6, pos=[], rgb=[], faces=[];
+    const steps=(profile.length-1)*4, pos=[], rgb=[], faces=[];
     const row=sides+1;
     for(let i=0;i<=steps;i++) {
       const t=i/steps, v=ridge.getPoint(t), rad=radius.getPoint(t);
@@ -44,22 +44,22 @@ export function createKaspi(T) {
       sum.fromBufferAttribute(n,a).add(other.fromBufferAttribute(n,b)).normalize();
       n.setXYZ(a,sum.x,sum.y,sum.z);n.setXYZ(b,sum.x,sum.y,sum.z);
     }
-    const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.88}));
+    const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.88,flatShading:true}));
     parent.add(mesh); return mesh;
   }
   const base=new T.Color(honey), cream=new T.Color(pale), stripe=new T.Color(0x65504a), shaded=new T.Color();
-  loft(spine,[
+  const torso=loft(spine,[
     [-.436,.477,.022,.035],[-.373,.465,.126,.159],[-.265,.443,.155,.207],
     [-.130,.472,.158,.205],[.022,.506,.128,.145],[.149,.524,.105,.106],
     [.269,.500,.137,.144],[.370,.462,.137,.130],[.450,.437,.055,.063],[.466,.437,.004,.005],
-  ],36,(t,a,x,y)=>{
+  ],24,(t,a,x,y)=>{
     const brindle=Math.sin(t*46+Math.sin(a)*.78+Math.sin(a*2.0+t*11)*.85);
     const broken=.60+.40*Math.sin(a*3+t*17)**2;
     const mask=T.MathUtils.smoothstep(brindle,.52,.92)*T.MathUtils.smoothstep(y,-.57,.22)*broken;
     return shaded.copy(base).lerp(cream,T.MathUtils.smoothstep(-y,.1,.93)*.78).lerp(stripe,mask*.76);
   });
   const collar=oval(spine,0xc45c66,[.103,.026,.097],[0,.609,-.348]); collar.rotation.x=-.44;
-  oval(spine,0xecc17a,[.021,.025,.014],[.037,.583,-.440]);
+  const tag=oval(spine,0xecc17a,[.021,.025,.014],[.037,.583,-.440]);
 
   const neck=new T.Group();
   neck.position.set(0,.554,-.306);
@@ -71,7 +71,7 @@ export function createKaspi(T) {
   loft(head,[
     [-.226,-.035,.037,.021],[-.201,-.033,.048,.036],[-.144,-.027,.058,.042],
     [-.084,-.006,.074,.061],[-.020,.006,.094,.084],[.059,.009,.087,.089],[.115,-.004,.063,.071],[.137,-.003,.005,.009],
-  ],32,(t,a,x,y)=>shaded.copy(base)
+  ],20,(t,a,x,y)=>shaded.copy(base)
     .lerp(grey,(1-T.MathUtils.smoothstep(t,.22,.77))*.86)
     .lerp(cream,T.MathUtils.smoothstep(-y,.28,.90)*.55)
     .lerp(mask,T.MathUtils.smoothstep(y,.16,.94)*.31));
@@ -128,20 +128,48 @@ export function createKaspi(T) {
     mesh.scale.set(size,delta.length()+.017,size);
     mesh.quaternion.setFromUnitVectors(up,delta.normalize());
   }
-  function animate({nap=0,alert=0,crouch=0,jump=0,stretch=0,rest=0,tilt=0,tick=0}) {
+  const bodyVertices=torso.geometry.getAttribute('position');
+  const straight=bodyVertices.array.slice();
+  torso.geometry.boundingSphere=new T.Sphere(new T.Vector3(0,.45,0),1.2);
+  const target=new T.Vector3();
+  let bend=-1;
+  function curve(out,x,y,z,curl) {
+    if(curl<.0005) return out.set(x,y,z);
+    const radius=.296/curl, angle=(z+.04)/radius;
+    const co=Math.cos(angle), si=Math.sin(angle);
+    return out.set(radius*(1-co)+x*co,y,radius*si-x*si-.04);
+  }
+  function curlBody(curl) {
+    if(curl===bend) return;
+    bend=curl;
+    for(let i=0;i<bodyVertices.count;i++) {
+      const v=i*3;
+      curve(target,straight[v],straight[v+1],straight[v+2],curl);
+      bodyVertices.setXYZ(i,target.x,target.y,target.z);
+    }
+    bodyVertices.needsUpdate=true;
+    // The faceted shader derives its normals from the deformed triangles.
+  }
+  function animate({nap=0,alert=0,crouch=0,jump=0,stretch=0,rest=0,tilt=0,tick=0,curl=0}) {
+    curlBody(curl);
     const breath=Math.sin(tick*3.7)*nap*.008;
     const drop=.263*nap+.115*crouch+.149*rest;
     spine.position.y=-drop+stretch*.043+breath;
     spine.rotation.x=-stretch*.15+rest*.10+nap*.047;
-    neck.position.y=.554-nap*.089;
-    neck.rotation.x=crouch*.24+rest*.31+nap*(-.90+alert*.54)+Math.sin(tick*2.6)*.021;
-    head.rotation.x=nap*.30;
-    head.rotation.y=tilt*.69+nap*.12;
+    curve(neck.position,0,.554-nap*.089-curl*.053,-.306,curl);
+    curve(collar.position,0,.609-curl*.053,-.348,curl);
+    collar.rotation.y=(-.348+.04)*curl/.296;
+    curve(tag.position,.037,.583-curl*.053,-.440,curl);
+    neck.rotation.y=(-.306+.04)*curl/.296;
+    neck.rotation.x=crouch*.24+rest*.31+nap*(-.90+alert*.54)-curl*.88+Math.sin(tick*2.6)*.021;
+    head.rotation.x=nap*.30+curl*.23;
+    head.rotation.y=tilt*.69+nap*.12-curl*.35;
     head.rotation.z=tilt*.15-nap*.09;
     ears[0].rotation.set(-.08-nap*.16+alert*.28,0,.29+nap*.27-alert*.33+Math.sin(tick*3.1)*.059);
     ears[1].rotation.set(-.35-nap*.14,0,-1.00-stretch*.17);
-    for(let i=0;i<2;i++) lids[i].scale.y=1-nap*(i?.43:.76)+nap*alert*(i?.33:.65);
-    tail.rotation.y=Math.sin(tick*(rest?7:4.5))*(rest?.55:.25)*(1-nap*.85)+jump*.25;
+    for(let i=0;i<2;i++) lids[i].scale.y=(1-nap*(i?.43:.76)+nap*alert*(i?.33:.65))*(1-curl*.91);
+    curve(tail.position,0,.452,.403,curl);
+    tail.rotation.y=Math.sin(tick*(rest?7:4.5))*(rest?.55:.25)*(1-nap*.85)*(1-curl)+jump*.25+curl*2.17;
     tail.rotation.x=jump*.42-rest*.12-nap*.29;
     for(const l of legs) {
       const {front,side}=l, z=front?-.296:.306;
@@ -149,6 +177,9 @@ export function createKaspi(T) {
       a.set(side*.115,.409-drop,z);
       b.set(spread,.188-drop*.37+jump*(front?.152:.107)-nap*.049,z+(front?.027:-.060)+jump*(front?-.139:.09)+rest*(front?-.193:.10)+nap*(front?-.102:.018));
       c.set(spread,.041+jump*(front?.159:.21),z+(front?-.036:.027)+jump*(front?-.228:.222)+rest*(front?-.278:.138)+nap*(front?-.283:-.130));
+      curve(a,a.x,a.y,a.z,curl);
+      curve(b,b.x+curl*.060,b.y,b.z,curl);
+      curve(c,c.x+curl*.129,c.y,c.z,curl);
       bone(l.upper,a,b,front?.038:.057);
       bone(l.lower,b,c,.032);
       l.joint.position.copy(b);

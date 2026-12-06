@@ -83,3 +83,12 @@ footer { border-top: 1px solid var(--edge); padding-top: .62rem; color: var(--so
 @media (prefers-reduced-motion: reduce) {
   [data-phase="early"] .comic--shoo, [data-phase="early"] .reaction { animation: none; }
 }
+
+.snores {
+  display:none; position:absolute; pointer-events:none; top:31%; left:49%; color:#f8e6bf;
+  font:700 italic clamp(.8rem,4vw,1.65rem)/1 Georgia,serif; text-shadow:0 1px 3px #412e32;
+  letter-spacing:.11em;
+}
+[data-phase="won"] .snores {display:block; animation:doze 1.6s 1.05s both;}
+@keyframes doze {from{opacity:0;transform:translateY(8px) scale(.8);} 40%,80%{opacity:1;} to{opacity:.9;transform:translateY(-8px) scale(1);}}
+@media (prefers-reduced-motion: reduce) {[data-phase="won"] .snores {animation:none;}}
