@@ -1,5 +1,7 @@
-import { createKaspi } from './kaspi.mjs?v=8';
-import { scamperPose } from './timing.mjs?v=8';
+import { createKaspi, makeBiscuit } from './kaspi.mjs?v=9';
+import { scamperPose, biscuitPose } from './timing.mjs?v=9';
+
+import { withinSnackTarget } from './targets.mjs?v=9';
 
 export function createRoom(T, canvas, reduceMotion) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'low-power' });
@@ -219,35 +221,38 @@ export function createRoom(T, canvas, reduceMotion) {
   const rim=new T.Mesh(new T.TorusGeometry(.100,.009,7,24),mat(0xffdf9a));rim.rotation.x=-Math.PI/2;rim.position.y=.158;mug.add(rim);
   const handle=new T.Mesh(new T.TorusGeometry(.066,.015,8,16),mat(0xedc178));handle.position.set(.10,.091,0);mug.add(handle);
 
+  // A low turned-wood stool, with an inlaid top and a glazed, hand-painted saucer.
   const snackTable=group(scene,1.58,0,-.16);
   contact(1.58,-.16,.47,.42,.20);
-  column(snackTable,0x816956,[.28,.065,.28],[0,.051,0]);
-  column(snackTable,0x917463,[.085,.44,.085],[0,.25,0]);
-  column(snackTable,0xb18a70,[.383,.078,.383],[0,.453,0]);
-  const plate=group(snackTable,.011,.50,.032);
-  const glazed = new T.MeshStandardMaterial({color:0x83a5aa,roughness:.43});
-  const basePlate=new T.Mesh(new T.LatheGeometry([
-    new T.Vector2(.03,.0),new T.Vector2(.18,.0),new T.Vector2(.239,.039),
-    new T.Vector2(.242,.057),new T.Vector2(.226,.057),new T.Vector2(.168,.027),new T.Vector2(.0,.027),
-  ],24),glazed);
-  plate.add(basePlate);
-  const biscuit=group(plate,.018,.064,.015);
-  const crumb=0xcf9259, baked=0x9f653e, biscuitShape=new T.Shape();
-  biscuitShape.moveTo(-.11,-.03);
-  biscuitShape.bezierCurveTo(-.183,-.10,-.225,.012,-.160,.035);
-  biscuitShape.bezierCurveTo(-.194,.127,-.093,.138,-.077,.042);
-  biscuitShape.lineTo(.091,.042);
-  biscuitShape.bezierCurveTo(.12,.133,.206,.093,.173,.027);
-  biscuitShape.bezierCurveTo(.234,-.048,.153,-.115,.102,-.036);
-  biscuitShape.closePath();
-  const bisGeo=new T.ExtrudeGeometry(biscuitShape,{depth:.025,bevelEnabled:true,bevelThickness:.012,bevelSize:.014,bevelSegments:2,curveSegments:5});
-  const bis=new T.Mesh(bisGeo,[mat(crumb),mat(baked)]);bis.rotation.x=-Math.PI/2;biscuit.add(bis);
-  for(const x of [-.095,-.038,.02,.08]) {
-    ball(biscuit,0xa2734c,[.009,.003,.009],[x,.039,0]);
+  column(snackTable,0x956848,[.37,.091,.37],[0,.442,0]);
+  column(snackTable,0xc49769,[.356,.03,.356],[0,.487,0]);
+  for(let i=0;i<3;i++) {
+    const a=2*Math.PI*i/3+.28, x=Math.cos(a), z=Math.sin(a);
+    const leg=group(snackTable,x*.226,.238,z*.226);
+    leg.rotation.z=x*.19;leg.rotation.x=-z*.19;
+    shape(new T.CylinderGeometry(.055,.032,.419,10),leg,0xa77b59,[1,1,1],[0,0,0]);
+    column(leg,0xb99163,[.06,.026,.06],[0,.135,0]);
+    column(leg,0x805740,[.033,.026,.033],[0,-.201,0]);
   }
+  const plate=group(snackTable,.011,.504,.032);
+  const glazed = new T.MeshStandardMaterial({color:0x91b3ad,roughness:.31});
+  const basePlate=new T.Mesh(new T.LatheGeometry([
+    new T.Vector2(.03,.0),new T.Vector2(.19,.0),new T.Vector2(.258,.036),
+    new T.Vector2(.262,.056),new T.Vector2(.241,.057),new T.Vector2(.187,.025),new T.Vector2(.0,.025),
+  ],32),glazed);
+  plate.add(basePlate);
+  const lip=new T.Mesh(new T.TorusGeometry(.248,.008,8,36),mat(0xe4c889));
+  lip.rotation.x=-Math.PI/2;lip.position.y=.054;plate.add(lip);
+  for(let i=0;i<12;i++){
+    const a=i/12*Math.PI*2;
+    const mark=ball(plate,0x507f7e,[.010,.003,.022],[Math.sin(a)*.219,.044,Math.cos(a)*.219]);
+    mark.rotation.y=a;
+  }
+  const biscuit=makeBiscuit(T);
+  biscuit.position.set(.018,.056,.015);plate.add(biscuit);
   const mugHalo=new T.Mesh(new T.RingGeometry(.179,.198,28),new T.MeshBasicMaterial({color:0xffe6a1,transparent:true,opacity:.88,side:T.DoubleSide}));
   mugHalo.rotation.x=-Math.PI/2;mugHalo.position.set(.045,.596,-.03);table.add(mugHalo);
-  const biscuitHalo=mugHalo.clone();biscuitHalo.scale.setScalar(1.36);biscuitHalo.position.set(.011,.565,.032);snackTable.add(biscuitHalo);
+  const biscuitHalo=mugHalo.clone();biscuitHalo.scale.setScalar(1.72);biscuitHalo.position.set(.011,.565,.032);snackTable.add(biscuitHalo);
   const propGlow=new T.Group();
   for(let i=0;i<3;i++) {
     const fleck=new T.Mesh(new T.OctahedronGeometry(.021+i*.007),new T.MeshBasicMaterial({color:0xffe2a0}));
@@ -370,7 +375,8 @@ export function createRoom(T, canvas, reduceMotion) {
     const spark=new T.Mesh(sparkShape,sparkMat); scene.add(spark); spark.visible=false; return spark;
   });
   let phase='idle',round=null,pose={travel:0,lift:0},stage=0,looted=false;
-  const mugTarget=new T.Vector3(-1.83,.034,-.25), biscuitTarget=new T.Vector3(1.38,.034,.15);
+  const mugTarget=new T.Vector3(-1.83,.034,-.25), biscuitTarget=new T.Vector3(1.28,.034,.34);
+  const plateScreen=new T.Vector3(), detourAim=new T.Vector3(), detourEye=new T.Vector3();
   const tempts=[0xffd5a1,0xffdbb0,0xffbf94];
   const intensities=[2.25,2.4,1.97];
   function render(now=performance.now()) {
@@ -395,19 +401,29 @@ export function createRoom(T, canvas, reduceMotion) {
     camera.position.x+=curl*.36;
     camera.position.z-=curl*.185;
     aim.lerpVectors(floorAim,seatAim,follow);
+    const detourProgress=pose.detour ? T.MathUtils.clamp(pose.detourT,0,1) : 0;
+    const biscuitRun=pose.detour==='biscuit';
+    const scamper=biscuitRun?biscuitPose(detourProgress):scamperPose(detourProgress);
+    if(biscuitRun&&!reduceMotion) {
+      // A quick dolly on the snatch; normal framing returns before taps reopen.
+      const close=T.MathUtils.smoothstep(detourProgress,0,.32)*(1-T.MathUtils.smoothstep(detourProgress,.65,1));
+      detourAim.set(1.27,.41,.035);
+      detourEye.set(2.52,1.23,1.69);
+      camera.position.lerp(detourEye,close*.94);
+      aim.lerp(detourAim,close*.98);
+    }
     camera.lookAt(aim);
+    camera.updateMatrixWorld();
     dog.position.lerpVectors(start,cushionTop,pose.travel);
     dog.position.y+=pose.lift*.59;
-    const detourProgress=pose.detour ? T.MathUtils.clamp(pose.detourT,0,1) : 0;
-    const scamper=scamperPose(detourProgress);
     if(pose.detour) {
       const target=pose.detour==='mug'?mugTarget:biscuitTarget;
       dog.position.lerp(target,scamper.reach);
-      dog.position.y+=scamper.taste*(pose.detour==='mug'?.168:.097);
+      dog.position.y+=biscuitRun?(scamper.hop||0)+scamper.taste*.054:scamper.taste*.168;
     }
     if(sentBack) dog.position.x+=pose.travel*.43;
     const turn=T.MathUtils.smoothstep(p,.68,1);
-    const facing=pose.detour==='mug'?1.38:-1.23;
+    const facing=pose.detour==='mug'?1.38:-.66;
     const depart=T.MathUtils.smoothstep(detourProgress,0,.13);
     const settle=T.MathUtils.smoothstep(detourProgress,.85,1);
     let heading=facing+scamper.turn*Math.PI;
@@ -429,6 +445,10 @@ export function createRoom(T, canvas, reduceMotion) {
     foam.visible=stage===1&&!looted&&!(pose.detour==='mug'&&scamper.gotLoot);
     plate.visible=stage===2;
     biscuit.visible=stage===2&&!looted&&!(pose.detour==='biscuit'&&scamper.gotLoot);
+    const rattle=biscuitRun&&!reduceMotion?Math.max(0,(detourProgress-.49)/.35):1;
+    const wobble=rattle>0&&rattle<1?Math.sin(rattle*Math.PI*5)*(1-rattle)*.17:0;
+    plate.rotation.set(wobble,0,-wobble*.62);
+    plate.position.y=.504+Math.abs(wobble)*.12;
     const bonusOpen=phase==='open'&&!looted&&!pose.detour;
     mugHalo.visible=bonusOpen&&stage===1;
     biscuitHalo.visible=bonusOpen&&stage===2;
@@ -476,6 +496,8 @@ export function createRoom(T, canvas, reduceMotion) {
       tilt:sentBack?.78*(1-pose.travel):phase==='late'?-.55:turn*.64,
       tick:reduceMotion?0:now/1000,sniff:scamper.taste*(pose.detour==='biscuit'?-.63:1.55),
       gait:reduceMotion?0:scamper.pace,step:scamper.step,
+      sneak:biscuitRun?scamper.sneak:0,pointer:biscuitRun?scamper.paw:0,
+      snap:biscuitRun?scamper.snap:0,recoil:biscuitRun?scamper.recoil:0,
       loot:pose.detour&&scamper.gotLoot?pose.detour:looted?(stage===1?'mug':'biscuit'):null,
     });
     cushion.scale.y=1-thump*.16;
@@ -518,6 +540,15 @@ export function createRoom(T, canvas, reduceMotion) {
     const what=phase==='open'&&!looted&&!pose.detour?(stage===1?mug:stage===2?plate:null):null;
     const side=what&&ray.intersectObject(what,true)[0];
     if(side&&(!hit||side.distance<hit.distance)) return 'bonus';
+    if(what===plate) {
+      plate.getWorldPosition(plateScreen).project(camera);
+      // The saucer is tiny on phones. Include a generous halo, without
+      // stealing accurate taps on the couch or accepting off-canvas taps.
+      const x=clientX-rect.left,y=clientY-rect.top;
+      if(!hit&&x>=0&&x<=rect.width&&y>=0&&y<=rect.height&&withinSnackTarget(
+        x,y,(plateScreen.x+1)*rect.width/2,(1-plateScreen.y)*rect.height/2,rect.width,rect.height,
+      )) return 'bonus';
+    }
     return hit?'couch':null;
   }
   function setStage(index,claimed) {

@@ -24,4 +24,4 @@ The game uses plain HTML, CSS, SVG and JavaScript. GitHub Pages serves the root 
 [Play the three-round 3D heist](https://jurecuhalev.github.io/still-warm/3d/) or read [the 3D playtest notes](3d/README.md). The original 2D game is still available above.
 
 
-Watch Kaspi’s ears for the cue. In the later rounds, tap the mug or biscuit plate before the seat cools; each detour has its own animation.
+Watch Kaspi’s ears for the cue. In the later rounds, tap the mug or biscuit plate before the seat cools; the whole saucer and a little space around it count as a biscuit tap.

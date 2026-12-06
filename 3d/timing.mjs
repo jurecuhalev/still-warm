@@ -56,3 +56,18 @@ export function seatReturnPose(value) {
   const ease=x*x*(3-2*x);
   return {travel:0,lift:0,returning:1-ease};
 }
+
+// A low approach, a pause with one paw suspended, and a spring back to base.
+export function biscuitPose(value) {
+  const t=Math.max(0,Math.min(1,value));
+  const ease=(a,b)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u);};
+  const go=ease(0,.35), back=ease(.66,1);
+  const pulse=(a,b)=>t>a&&t<b?Math.sin(Math.PI*(t-a)/(b-a)):0;
+  return {
+    reach:go*(1-back), turn:ease(.55,.74), pace:.54*pulse(0,.35)+pulse(.66,1),
+    step:go*1.35+back*1.75, taste:ease(.30,.43)*(1-ease(.53,.66)),
+    sneak:ease(0,.15)*(1-ease(.36,.44)), paw:pulse(.28,.51),
+    snap:pulse(.435,.555), recoil:pulse(.49,.69), hop:.12*pulse(.62,.87),
+    gotLoot:t>=.49,
+  };
+}
