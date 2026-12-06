@@ -1,5 +1,5 @@
 import { roundAt, phaseAt, warmthAt, jumpPose } from './timing.mjs';
-import { createRoom } from './room.mjs?v=3';
+import { createRoom } from './room.mjs?v=4';
 
 const get = id => document.getElementById(id);
 const root = get('play');
@@ -11,14 +11,14 @@ const storageKey = 'still-warm-3d-best-v1';
 const startPose = { travel: 0, lift: 0 };
 const endPose = { travel: 1, lift: 0 };
 const messages = {
-  idle: ['That seat is enormous.', 'Wait until the human leaves. Tap the couch to jump up.', 'Begin heist', 'NOSE CAM'],
+  idle: ['The warm spot awaits.', 'Wait for the human to leave, then tap the couch to send Kaspi flying.', 'Begin heist', 'KASPI CAM'],
   waiting: ['Absolutely no hurry.', 'The human’s still sitting. Keep one eye on the mug.', 'Pounce', 'OCCUPIED'],
   cue: ['Clink.', 'The mug’s down. Wait until the human moves.', 'Pounce', 'EARS UP'],
   open: ['Go, Kaspi!', 'Tap the warm cushion now.', 'Pounce now', 'SPOT OPEN'],
   won: ['Still warm.', '', 'Again?', 'CUSHION CLAIMED'],
   early: ['Oh. Hello.', 'Kaspi was obviously just stretching.', 'Try again', 'BUSTED'],
   late: ['Out-sat.', 'The human sat back down. Kaspi is taking this personally.', 'Try again', 'RECLAIMED'],
-  unsupported: ['This room needs WebGL 2.', 'Try reloading, or play the original 2D game above.', 'Begin heist', 'NOSE CAM'],
+  unsupported: ['This room needs WebGL 2.', 'Try reloading, or play the original 2D game above.', 'Begin heist', 'KASPI CAM'],
 };
 
 let startup='download';

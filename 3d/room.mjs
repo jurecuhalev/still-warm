@@ -1,3 +1,5 @@
+import { createKaspi } from './kaspi.mjs';
+
 export function createRoom(T, canvas, reduceMotion) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'low-power' });
   renderer.outputColorSpace = T.SRGBColorSpace;
@@ -9,11 +11,12 @@ export function createRoom(T, canvas, reduceMotion) {
   scene.add(sun);
 
   const camera = new T.PerspectiveCamera(54, 1, .035, 30);
-  scene.add(camera);
-  const floorView = new T.Vector3(-.18, .42, 2.85);
-  const floorAim = new T.Vector3(-.18, .95, -1.32);
-  const seatView = new T.Vector3(-.77, .98, -1.38);
-  const seatAim = new T.Vector3(.88, .78, -1.22);
+  const floorView = new T.Vector3(-2.10, 1.83, 3.64);
+  const floorAim = new T.Vector3(-.10, .54, -1.11);
+  const seatView = new T.Vector3(-1.96, 1.79, 1.23);
+  const seatAim = new T.Vector3(-.36, .86, -1.56);
+  const start = new T.Vector3(.26,.044,.66);
+  const cushionTop = new T.Vector3(-.62,.678,-1.59);
   const aim = new T.Vector3();
   const ray = new T.Raycaster();
   const cursor = new T.Vector2();
@@ -52,7 +55,7 @@ export function createRoom(T, canvas, reduceMotion) {
   function contact(x,z,rx,rz,opacity) {
     const geo = new T.CircleGeometry(1,32);
     const mesh = new T.Mesh(geo,new T.MeshBasicMaterial({ color:0x3f3a43, transparent:true, opacity, depthWrite:false }));
-    mesh.rotation.x = -Math.PI / 2; mesh.scale.set(rx,rz,1); mesh.position.set(x,.023,z); scene.add(mesh);
+    mesh.rotation.x = -Math.PI / 2; mesh.scale.set(rx,rz,1); mesh.position.set(x,.023,z); scene.add(mesh); return mesh;
   }
 
   box(scene,0x956d53,[13,.08,12],[0,-.045,1]);
@@ -122,20 +125,9 @@ export function createRoom(T, canvas, reduceMotion) {
   for (const z of [-.073,.092]) ball(toy,0xb5aca6,[.071,.054,.041],[.043,-.055,z]);
   for(let i=0;i<5;i++) box(toy,0x756d74,[.011,.006,.003],[.094+i*.017,.028,.106]).rotation.z=-.42;
 
-  // Visible only during the camera jump: long brindled forelegs with separate toes.
-  const paws = [-1,1].map(side => {
-    const paw=group(camera,0,0,-.55);
-    ball(paw,0xbc8e65,[.049,.135,.045],[0,-.086,0]).rotation.x=.20;
-    ball(paw,0xd5ad7f,[.073,.064,.053],[0,.01,0]);
-    for(let i=0;i<3;i++) {
-      const x=(i-1)*.037;
-      ball(paw,0xe1b98b,[.027,.049,.043],[x,.048,.009]);
-      ball(paw,0x715450,[.008,.016,.009],[x,.082,.029]);
-    }
-    for(let i=0;i<3;i++) ball(paw,0x927057,[.025,.011,.043],[(i%2?.014:-.014),-.051-i*.035,.015]).rotation.z=.22*side;
-    paw.visible=false;
-    return paw;
-  });
+  const {dog,animate:poseKaspi}=createKaspi(T);
+  scene.add(dog);
+  const dogShadow=contact(start.x,start.z,.235,.45,.22);
 
   const table=group(scene,-2.10,0,-.47);
   for(const x of [-.22,.22]) for(const z of [-.16,.16]) box(table,0x7b5344,[.065,.51,.06],[x,.26,z]);
@@ -233,20 +225,19 @@ export function createRoom(T, canvas, reduceMotion) {
       camera.updateProjectionMatrix();
     }
     camera.position.lerpVectors(floorView,seatView,pose.travel);
-    camera.position.y+=pose.lift*.46;
-    const p=pose.progress||0;
-    const airborne=!reduceMotion&&p>.08&&p<.81;
-    const reach=airborne ? Math.sin(Math.PI*T.MathUtils.smoothstep(p,.09,.82)) : 0;
-    const footSpread=Math.min(.18,camera.aspect*.16);
-    for(let i=0;i<2;i++) {
-      const side=i*2-1;
-      const paw=paws[i];
-      paw.visible=airborne;
-      paw.position.set(side*(footSpread+reach*.03),-.36+reach*.18+i*.016,-.56-reach*.12);
-      paw.rotation.set(-.37-reach*.42,side*.18,-side*.22);
-    }
+    camera.position.y+=pose.lift*.125;
+    const p=pose.progress??(phase==='won'?1:0);
     aim.lerpVectors(floorAim,seatAim,pose.travel);
     camera.lookAt(aim);
+    dog.position.lerpVectors(start,cushionTop,pose.travel);
+    dog.position.y+=pose.lift*.59;
+    const turn=T.MathUtils.smoothstep(p,.68,1);
+    dog.rotation.y=.36+turn*1.93;
+    dogShadow.position.x=dog.position.x;
+    dogShadow.position.z=dog.position.z;
+    dogShadow.position.y=pose.travel>.81?.681:.044;
+    dogShadow.rotation.z=dog.rotation.y;
+    dogShadow.material.opacity=.22-pose.lift*.12;
     const vacancy = phase==='open'||phase==='won';
     const moving=vacancy&&!reduceMotion&&round;
     const shift=moving ? T.MathUtils.smoothstep((now-round.openAt)/505,0,1) : vacancy ? 1 : 0;
@@ -278,6 +269,11 @@ export function createRoom(T, canvas, reduceMotion) {
     const landing=!reduceMotion&&phase==='won'&&p>.60&&p<1;
     const burst=T.MathUtils.clamp((p-.60)/.4,0,1);
     const thump=landing?Math.sin(burst*Math.PI):0;
+    poseKaspi({
+      crouch:cue*.86+thump*.40, jump:pose.lift, stretch:pose.lift,
+      rest:turn*.88, tilt:phase==='early'?.78:phase==='late'?-.55:turn*.64,
+      tick:reduceMotion?0:now/1000,
+    });
     cushion.scale.y=1-thump*.16;
     toy.position.y=.69+thump*.08;
     toy.rotation.z=thump*.21;
