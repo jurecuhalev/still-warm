@@ -35,9 +35,13 @@ export function cuddlePose(value) {
     const progress=t/takeoff;
     return {...jumpPose(progress),progress,curl:0};
   }
-  const progress=1;
-  const x=Math.max(0,Math.min(1,(t-.52)/.48));
-  return {travel:1,lift:0,progress,curl:x*x*(3-2*x),contact:Math.min(1,(t-takeoff)/.17)};
+  const smooth=(a,b)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u);};
+  const turn=smooth(.52,.70);
+  const pawWindow=smooth(.58,.65)*(1-smooth(.73,.80));
+  const nudge=smooth(.69,.78), curl=smooth(.75,1);
+  return {travel:1,lift:0,progress:1,curl,contact:Math.min(1,(t-takeoff)/.17),
+    turn, pawWindow, steps:turn*.87, nudge, snooze:smooth(.87,1)};
+
 }
 
 // Outbound dash, one readable bite/sip, then the turn and dash back.
@@ -70,4 +74,22 @@ export function biscuitPose(value) {
     snap:pulse(.435,.555), recoil:pulse(.49,.69), hop:.12*pulse(.62,.87),
     gotLoot:t>=.49,
   };
+}
+
+// A little silent exchange: Kaspi peeks, the human glances down, Kaspi goes limp again.
+export function fakeNapPose(elapsed) {
+  const smooth=(a,b)=>{const t=Math.max(0,Math.min(1,(elapsed-a)/(b-a)));return t*t*(3-2*t);};
+  const peek=smooth(100,375)*(1-smooth(765,965));
+  const check=smooth(577,817)*(1-smooth(1110,1390));
+  const yawn=smooth(1060,1250)*(1-smooth(1420,1630));
+  return {peek,check,yawn,tail:peek*(1-check)};
+}
+
+export function coffeePose(value) {
+  const t=Math.max(0,Math.min(1,value));
+  const run=scamperPose(t);
+  const lip=t>.36&&t<.58?Math.sin((t-.36)/.22*Math.PI):0;
+  const time=(t-.49)/.26;
+  const shake=time>0&&time<1?Math.sin(time*Math.PI*4)*(1-time):0;
+  return {...run,lip,shake};
 }

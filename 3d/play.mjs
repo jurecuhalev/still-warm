@@ -1,6 +1,6 @@
-import { phaseAt, warmthAt, cuddlePose, shooPose, seatReturnPose } from './timing.mjs?v=9';
-import { stages, maxScore, heistRound, beginDetour, detourState, scoredRound, tally } from './heist.mjs?v=9';
-import { createRoom } from './room.mjs?v=9';
+import { phaseAt, warmthAt, cuddlePose, shooPose, seatReturnPose } from './timing.mjs?v=10';
+import { stages, maxScore, heistRound, beginDetour, detourState, scoredRound, tally } from './heist.mjs?v=10';
+import { createRoom } from './room.mjs?v=10';
 
 const get=id=>document.getElementById(id);
 const root=get('play'), canvas=get('room'), action=get('action'), slow=get('gentle'), bonus=get('bonus');
@@ -8,7 +8,7 @@ const steps=[...get('beats').children];
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const storageKey='still-warm-3d-heist-best-v1';
 const startPose={travel:0,lift:0};
-const endPose={travel:1,lift:0,progress:1,curl:1};
+const endPose=cuddlePose(1);
 const messages={
   idle:['Definitely asleep.','Read the human, steal the cushion, and see what else you can snag over three rounds.','Begin heist','KASPI CAM'],
   paused:['Nap break.','Your score is safe. Restart this round when you’re ready.','Resume round','KASPI CAM'],
@@ -113,7 +113,7 @@ function reportEnd(next,now) {
   if(next==='won') {
     heat(result.warmth);
     if(motion.matches) room.setState(next,null,endPose,now);
-    else animateEnd(next,old,1260,cuddlePose,endPose,1520);
+    else animateEnd(next,old,1700,cuddlePose,endPose,1520);
   } else if(next==='early'&&!motion.matches) {
     animateEnd(next,null,935,shooPose,startPose);
   } else if(next==='late'&&!motion.matches) {

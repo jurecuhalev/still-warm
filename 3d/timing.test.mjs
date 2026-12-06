@@ -38,8 +38,13 @@ test('the cuddle starts on the cushion after the leap and finishes curled',()=>{
   assert.ok(cuddlePose(.25).lift>0);
   assert.equal(cuddlePose(.48).travel,1);
   assert.equal(cuddlePose(.48).curl,0);
-  assert.ok(cuddlePose(.78).curl>.5);
-  assert.deepEqual(cuddlePose(1),{travel:1,lift:0,progress:1,curl:1,contact:1});
+  assert.equal(cuddlePose(.74).curl,0);
+  assert.ok(cuddlePose(.90).curl>.5);
+  assert.ok(cuddlePose(.73).nudge>0);
+  assert.ok(cuddlePose(.68).pawWindow>.9);
+  assert.equal(cuddlePose(1).curl,1);
+  assert.equal(cuddlePose(1).snooze,1);
+  assert.equal(cuddlePose(1).pawWindow,0);
 });
 
 test('the cushion impact starts at seat contact, not during the jump',()=>{
@@ -66,4 +71,26 @@ test('the human walks back from offscreen before the timeout pose settles',async
   assert.equal(seatReturnPose(0).returning,1);
   assert.equal(seatReturnPose(.5).returning,.5);
   assert.equal(seatReturnPose(1).returning,0);
+});
+
+test('Kaspi sneaks a peek before the human looks, then plays innocent',async()=>{
+  const {fakeNapPose}=await import('./timing.mjs');
+  assert.equal(fakeNapPose(0).peek,0);
+  assert.equal(fakeNapPose(420).peek,1);
+  assert.equal(fakeNapPose(420).check,0);
+  assert.equal(fakeNapPose(910).check,1);
+  assert.ok(fakeNapPose(910).peek<.25);
+  assert.equal(fakeNapPose(1310).yawn,1);
+  assert.deepEqual(fakeNapPose(1700),{peek:0,check:0,yawn:0,tail:0});
+});
+
+test('coffee lap starts at the mug, then shakes on the retreat',async()=>{
+  const {coffeePose}=await import('./timing.mjs');
+  assert.equal(coffeePose(.15).lip,0);
+  assert.ok(coffeePose(.46).lip>.95);
+  assert.equal(coffeePose(.46).reach,1);
+  assert.equal(coffeePose(.46).gotLoot,false);
+  assert.equal(coffeePose(.53).gotLoot,true);
+  assert.notEqual(coffeePose(.62).shake,0);
+  assert.equal(coffeePose(.82).shake,0);
 });

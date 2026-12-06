@@ -1,7 +1,7 @@
-import { createKaspi, makeBiscuit } from './kaspi.mjs?v=9';
-import { scamperPose, biscuitPose } from './timing.mjs?v=9';
+import { createKaspi, makeBiscuit } from './kaspi.mjs?v=10';
+import { scamperPose, biscuitPose, fakeNapPose, coffeePose } from './timing.mjs?v=10';
 
-import { withinSnackTarget } from './targets.mjs?v=9';
+import { withinSnackTarget } from './targets.mjs?v=10';
 
 export function createRoom(T, canvas, reduceMotion) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'low-power' });
@@ -202,6 +202,12 @@ export function createRoom(T, canvas, reduceMotion) {
     box(toy,seam,[.010,.007,.003],[.034+Math.sin(t)*.079,.045+Math.cos(t)*.055,.098]).rotation.z=-t;
   }
   ball(toy,plush,[.041,.033,.026],[-.18,.042,.024]).rotation.z=.34;
+  rounded(toy,0xc5827b,.033,.024,.10,.045,.038,.071,.008).rotation.x=.20;
+  const trophyBiscuit=makeBiscuit(T);
+  trophyBiscuit.position.set(-.84,.679,.38);
+  trophyBiscuit.scale.setScalar(.78);
+  trophyBiscuit.rotation.y=-.25;
+  couch.add(trophyBiscuit);
 
   const {dog,animate:poseKaspi}=createKaspi(T);
   scene.add(dog);
@@ -215,8 +221,25 @@ export function createRoom(T, canvas, reduceMotion) {
   shape(new T.CylinderGeometry(.105,.078,.147,24),mug,0xedc178,[1,1,1],[0,.087,0]);
   column(mug,0x775444,[.084,.005,.084],[0,.163,0]);
   const foam=group(mug,0,.167,0);
-  for(const [x,z,r] of [[-.026,.006,.032],[.002,.021,.027],[.038,.014,.017],[.005,-.023,.022]]) {
-    ball(foam,0xf1dfbc,[r*.9,.008,r],[x,0,z]);
+  const heart=new T.Shape();
+  heart.moveTo(0,-.061);
+  heart.bezierCurveTo(-.029,-.035,-.092,.014,-.056,.044);
+  heart.bezierCurveTo(-.037,.063,-.012,.045,0,.029);
+  heart.bezierCurveTo(.020,.058,.053,.064,.066,.037);
+  heart.bezierCurveTo(.090,.013,.028,-.043,0,-.061);
+  const crema=new T.Mesh(new T.ShapeGeometry(heart,12),mat(0xffecc9));
+  crema.rotation.x=-Math.PI/2;crema.rotation.z=.45;foam.add(crema);
+  for(const [x,z,r] of [[-.063,-.010,.007],[.041,.051,.007],[.056,-.030,.006],[-.046,.048,.004]]) {
+    ball(foam,0xf5dfb9,[r,.004,r],[x,.001,z]);
+  }
+  const ripple=new T.Mesh(new T.RingGeometry(.063,.067,24),new T.MeshBasicMaterial({
+    color:0xffe6bc,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide,
+  }));
+  ripple.rotation.x=-Math.PI/2;ripple.position.y=.169;mug.add(ripple);
+  for(let i=0;i<7;i++){
+    const a=2*Math.PI*i/7;
+    const mark=ball(mug,0xb87f64,[.009,.020,.008],[Math.sin(a)*.097,.099,Math.cos(a)*.097]);
+    mark.rotation.y=a;
   }
   const rim=new T.Mesh(new T.TorusGeometry(.100,.009,7,24),mat(0xffdf9a));rim.rotation.x=-Math.PI/2;rim.position.y=.158;mug.add(rim);
   const handle=new T.Mesh(new T.TorusGeometry(.066,.015,8,16),mat(0xedc178));handle.position.set(.10,.091,0);mug.add(handle);
@@ -374,8 +397,9 @@ export function createRoom(T, canvas, reduceMotion) {
   const dust=Array.from({length:7},()=>{
     const spark=new T.Mesh(sparkShape,sparkMat); scene.add(spark); spark.visible=false; return spark;
   });
+  let observedRound=null, napStarted=0;
   let phase='idle',round=null,pose={travel:0,lift:0},stage=0,looted=false;
-  const mugTarget=new T.Vector3(-1.83,.034,-.25), biscuitTarget=new T.Vector3(1.28,.034,.34);
+  const mugTarget=new T.Vector3(-1.64,.034,-.22), biscuitTarget=new T.Vector3(1.28,.034,.34);
   const plateScreen=new T.Vector3(), detourAim=new T.Vector3(), detourEye=new T.Vector3();
   const tempts=[0xffd5a1,0xffdbb0,0xffbf94];
   const intensities=[2.25,2.4,1.97];
@@ -390,6 +414,8 @@ export function createRoom(T, canvas, reduceMotion) {
       camera.fov=Math.max(48,T.MathUtils.radToDeg(fit)*2);
       camera.updateProjectionMatrix();
     }
+    if(round&&round!==observedRound) {observedRound=round;napStarted=now;}
+    const fake=phase==='waiting'&&!reduceMotion?fakeNapPose(now-napStarted):fakeNapPose(-1);
     const sentBack=phase==='early';
     const follow=pose.travel*(sentBack?.25:1);
     const shoo=pose.shoo||0;
@@ -401,9 +427,14 @@ export function createRoom(T, canvas, reduceMotion) {
     camera.position.x+=curl*.36;
     camera.position.z-=curl*.185;
     aim.lerpVectors(floorAim,seatAim,follow);
+    if(phase==='won'&&!reduceMotion) {
+      const settle=pose.snooze||0;
+      camera.position.lerp(detourEye.set(-1.16,1.58,.81),settle*.61);
+      aim.lerp(detourAim.set(-.72,.87,-1.47),settle*.62);
+    }
     const detourProgress=pose.detour ? T.MathUtils.clamp(pose.detourT,0,1) : 0;
-    const biscuitRun=pose.detour==='biscuit';
-    const scamper=biscuitRun?biscuitPose(detourProgress):scamperPose(detourProgress);
+    const biscuitRun=pose.detour==='biscuit', coffeeRun=pose.detour==='mug';
+    const scamper=biscuitRun?biscuitPose(detourProgress):coffeeRun?coffeePose(detourProgress):scamperPose(detourProgress);
     if(biscuitRun&&!reduceMotion) {
       // A quick dolly on the snatch; normal framing returns before taps reopen.
       const close=T.MathUtils.smoothstep(detourProgress,0,.32)*(1-T.MathUtils.smoothstep(detourProgress,.65,1));
@@ -411,6 +442,15 @@ export function createRoom(T, canvas, reduceMotion) {
       detourEye.set(2.52,1.23,1.69);
       camera.position.lerp(detourEye,close*.94);
       aim.lerp(detourAim,close*.98);
+    }
+    if(coffeeRun&&!reduceMotion) {
+      const close=T.MathUtils.smoothstep(detourProgress,.04,.32)*(1-T.MathUtils.smoothstep(detourProgress,.66,1));
+      camera.position.lerp(detourEye.set(-.86,1.30,1.75),close*.96);
+      aim.lerp(detourAim.set(-1.62,.50,-.27),close*.94);
+    }
+    if(fake.peek) {
+      camera.position.lerp(detourEye.set(-1.28,1.18,2.77),fake.peek*.44);
+      aim.lerp(detourAim.set(.24,.34,-.67),fake.peek*.42);
     }
     camera.lookAt(aim);
     camera.updateMatrixWorld();
@@ -422,13 +462,18 @@ export function createRoom(T, canvas, reduceMotion) {
       dog.position.y+=biscuitRun?(scamper.hop||0)+scamper.taste*.054:scamper.taste*.168;
     }
     if(sentBack) dog.position.x+=pose.travel*.43;
-    const turn=T.MathUtils.smoothstep(p,.68,1);
-    const facing=pose.detour==='mug'?1.38:-.66;
+    const turn=pose.turn??T.MathUtils.smoothstep(p,.68,1);
+    const nudge=pose.nudge||0, pawWork=pose.pawWindow||0;
+    const facing=pose.detour==='mug'?.98:-.66;
     const depart=T.MathUtils.smoothstep(detourProgress,0,.13);
     const settle=T.MathUtils.smoothstep(detourProgress,.85,1);
     let heading=facing+scamper.turn*Math.PI;
     const backToCouch=Math.atan2(Math.sin(.36-heading),Math.cos(.36-heading));
     heading+=settle*backToCouch;
+    if(phase==='won') {
+      dog.position.x+=Math.sin(turn*Math.PI)*.128;
+      dog.position.z+=Math.sin(turn*Math.PI)*.072;
+    }
     dog.rotation.y=pose.detour?.36+depart*(heading-.36):.36+turn*1.93;
     dogShadow.position.x=dog.position.x;
     dogShadow.position.z=dog.position.z;
@@ -447,6 +492,12 @@ export function createRoom(T, canvas, reduceMotion) {
     biscuit.visible=stage===2&&!looted&&!(pose.detour==='biscuit'&&scamper.gotLoot);
     const rattle=biscuitRun&&!reduceMotion?Math.max(0,(detourProgress-.49)/.35):1;
     const wobble=rattle>0&&rattle<1?Math.sin(rattle*Math.PI*5)*(1-rattle)*.17:0;
+    const sip=coffeeRun?scamper.lip:0, shake=coffeeRun?scamper.shake:0;
+    ripple.visible=!reduceMotion&&coffeeRun&&detourProgress>.39&&detourProgress<.73;
+    const ring=T.MathUtils.clamp((detourProgress-.39)/.34,0,1);
+    ripple.scale.setScalar(.23+ring);
+    ripple.material.opacity=(1-ring)*.72;
+    mug.rotation.z=reduceMotion?0:sip*.055+shake*.053;
     plate.rotation.set(wobble,0,-wobble*.62);
     plate.position.y=.504+Math.abs(wobble)*.12;
     const bonusOpen=phase==='open'&&!looted&&!pose.detour;
@@ -474,7 +525,8 @@ export function createRoom(T, canvas, reduceMotion) {
     body.position.y=walking ? .17+Math.sin(stepWalk*Math.PI*4)*.06 : cue*.06;
     body.rotation.x=winding?cue*.25:vacancy?.20*Math.sin(shift*Math.PI):shoo*.21;
     body.rotation.z=winding ? .13*cue : vacancy ? -.13*Math.sin(shift*Math.PI) : 0;
-    head.rotation.y=winding ? .43*Math.sin(cue*Math.PI)-.34*cue : walking ? -.22*Math.sin(stepWalk*Math.PI) : -shoo*.33;
+    head.rotation.y=winding ? .43*Math.sin(cue*Math.PI)-.34*cue : walking ? -.22*Math.sin(stepWalk*Math.PI) : -shoo*.33+fake.check*.58;
+    head.rotation.x=fake.check*.37;
     const blink=!reduceMotion&&phase==='waiting'&&round&&((now-round.cueAt+5000)%1770)<105;
     for(const eye of eyes) eye.scale.y=blink?.004:.026;
     for(let i=0;i<2;i++) {
@@ -490,21 +542,24 @@ export function createRoom(T, canvas, reduceMotion) {
     const wake=waking ? (reduceMotion?1:T.MathUtils.smoothstep((now-round.openAt)/335,0,1)) : 0;
     const nap=phase==='idle'||phase==='waiting'?1:winding?1-cue*.25:waking?1-wake:
       phase==='late'?.94:sentBack?Math.max(0,(1-pose.travel*2)*(1-pose.lift)) : 0;
+    const dropped=phase==='won'&&stage===2&&looted&&nudge>.72;
+    trophyBiscuit.visible=dropped;
     poseKaspi({
-      nap:Math.max(nap,curl*.34), curl, alert:winding?.45+cue*.55:phase==='waiting'?.28:phase==='idle'?.20:0,
+      nap:Math.max(nap,curl*.34), curl, alert:winding?.45+cue*.55:phase==='waiting'?.11+fake.peek*.86:phase==='idle'?.20:0,
       crouch:wake*.33+thump*.40,jump:pose.lift,stretch:pose.lift,rest:turn*.88,
       tilt:sentBack?.78*(1-pose.travel):phase==='late'?-.55:turn*.64,
       tick:reduceMotion?0:now/1000,sniff:scamper.taste*(pose.detour==='biscuit'?-.63:1.55),
-      gait:reduceMotion?0:scamper.pace,step:scamper.step,
+      gait:reduceMotion?0:scamper.pace,step:pose.steps?(pose.steps+pawWork*.29):scamper.step,
       sneak:biscuitRun?scamper.sneak:0,pointer:biscuitRun?scamper.paw:0,
       snap:biscuitRun?scamper.snap:0,recoil:biscuitRun?scamper.recoil:0,
-      loot:pose.detour&&scamper.gotLoot?pose.detour:looted?(stage===1?'mug':'biscuit'):null,
+      peek:fake.peek,yawn:fake.yawn,tailTell:fake.tail,pawWork,nuzzle:Math.sin(nudge*Math.PI),sip,shake:reduceMotion?0:shake,
+      loot:pose.detour&&scamper.gotLoot?pose.detour:looted&&!dropped?(stage===1?'mug':'biscuit'):null,
     });
-    cushion.scale.y=1-thump*.16;
-    toy.position.x=.08-curl*1.03;
-    toy.position.z=.08+curl*.218;
-    toy.position.y=.682+thump*.08+curl*.022+Math.sin(curl*Math.PI)*.035;
-    toy.rotation.y=-curl*2.35;
+    cushion.scale.y=1-thump*.16-pawWork*.027;
+    toy.position.x=.08-nudge*.91-curl*.12;
+    toy.position.z=.08+nudge*.17+curl*.048;
+    toy.position.y=.682+thump*.08+Math.sin(nudge*Math.PI)*.052+curl*.022+Math.sin(curl*Math.PI)*.035;
+    toy.rotation.y=-nudge*1.58-curl*.77;
     toy.rotation.z=thump*.21-curl*.13;
     toy.scale.setScalar(1-curl*.17);
     sparkMat.opacity=1-burst;
