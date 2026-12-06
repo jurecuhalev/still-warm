@@ -6,3 +6,5 @@ A three-round, third-person Three.js game. Tap the couch or hit **Pounce** when 
 - Original 2D game: https://jurecuhalev.github.io/still-warm/
 
 Serve the repo root with 'python3 -m http.server 8000', then visit '/3d/'. Test with 'node --test 3d/*.test.mjs'. The scene uses procedural low-poly geometry. Three.js 0.180.0 is pinned on jsDelivr; a failed import or missing WebGL 2 keeps the 2D link available. No game state is sent to a service. Reduced-motion mode skips the camera jump but keeps the round and scoring rules.
+
+The animation plays at a more relaxed pace; a successful tap still scores immediately. Select a single round to practice without affecting your best heist, opt into sound, or pause and resume with the same warmth and loot. Keyboard shortcuts: P to play or pounce, B for the bonus, Esc to pause. The normal three-round heist ends with a score breakdown.

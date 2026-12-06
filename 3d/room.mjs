@@ -1,14 +1,15 @@
-import { createKaspi, makeBiscuit } from './kaspi.mjs?v=12';
-import { scamperPose, biscuitPose, fakeNapPose, coffeePose } from './timing.mjs?v=12';
+import { createKaspi, makeBiscuit } from './kaspi.mjs?v=13';
+import { scamperPose, biscuitPose, fakeNapPose, coffeePose } from './timing.mjs?v=13';
 
-import { withinSnackTarget } from './targets.mjs?v=12';
+import { withinSnackTarget } from './targets.mjs?v=13';
 
-export function createRoom(T, canvas, reduceMotion) {
+export function createRoom(T, canvas, reduceMotion, lootTag) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'low-power' });
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.setClearColor(0xb9a893);
   const scene = new T.Scene();
-  scene.add(new T.HemisphereLight(0xffead2, 0x72667b, 1.77));
+  const bounce=new T.HemisphereLight(0xffead2,0x72667b,1.77);
+  scene.add(bounce);
   const sun = new T.DirectionalLight(0xffd5a1, 2.25);
   sun.position.set(-4.2, 4.1, -1.6);
   scene.add(sun);
@@ -298,6 +299,8 @@ export function createRoom(T, canvas, reduceMotion) {
     f.rotation.set(Math.sin(a)*.58, a, Math.cos(a)*.71);
   }
   const lamp=group(scene,2.18,0,-2.16);
+  const lampPool=new T.PointLight(0xffbc70,0,4.0,2);
+  lampPool.position.set(0,1.53,.10);lamp.add(lampPool);
   column(lamp,0x85684b,[.275,.065,.275],[0,.04,0]);
   column(lamp,0xb59462,[.038,1.69,.038],[0,.90,0]);
   shape(new T.CylinderGeometry(.20,.35,.37,20),lamp,0xe1b671,[1,1,1],[0,1.75,0]);
@@ -406,9 +409,12 @@ export function createRoom(T, canvas, reduceMotion) {
   let phase='idle',round=null,pose={travel:0,lift:0},stage=0,looted=false;
   const mugTarget=new T.Vector3(-1.64,.034,-.22), biscuitTarget=new T.Vector3(1.28,.034,.34);
   const bonusScreen=new T.Vector3(), detourAim=new T.Vector3(), detourEye=new T.Vector3();
-  const tempts=[0xffd5a1,0xffdbb0,0xffbf94];
-  const intensities=[2.25,2.4,1.97];
+  const tempts=[0xffd5a1,0xffe2b9,0xf2bb8c];
+  const intensities=[2.25,2.60,1.64];
+  let tagged=-1, frozen=false, renderedAt=performance.now();
   function render(now=performance.now()) {
+    if(frozen) now=renderedAt;
+    else renderedAt=now;
     const r=canvas.getBoundingClientRect();
     const w=Math.max(1,Math.floor(r.width)), h=Math.max(1,Math.floor(r.height));
     const px=Math.min(window.devicePixelRatio || 1,1.5);
@@ -427,7 +433,11 @@ export function createRoom(T, canvas, reduceMotion) {
     camera.position.lerpVectors(floorView,seatView,follow);
     camera.position.y+=pose.lift*.125;
     // Swing outward very slightly so the long whippet silhouette reads in flight.
-    camera.position.x-=pose.lift*.53;
+    camera.position.x-=pose.lift*.74;
+    if(pose.leap&&phase==='won') {
+      // Give the arcing dog some space in front of the camera as the rug drops away.
+      camera.position.z+=pose.lift*.22;
+    }
     camera.position.y-=pose.impact ? pose.impact*.043 : 0;
     const p=pose.progress??(phase==='won'?1:0);
     const curl=pose.curl||0;
@@ -435,6 +445,7 @@ export function createRoom(T, canvas, reduceMotion) {
     camera.position.x+=curl*.36;
     camera.position.z-=curl*.185;
     aim.lerpVectors(floorAim,seatAim,follow);
+    if(pose.leap&&phase==='won') aim.lerp(detourAim.set(.02,.72,-.68),pose.lift*.18);
     if(phase==='won'&&!reduceMotion) {
       const settle=pose.snooze||0;
       camera.position.lerp(detourEye.set(-1.16,1.58,.81),settle*.61);
@@ -513,6 +524,21 @@ export function createRoom(T, canvas, reduceMotion) {
     mugHalo.visible=bonusOpen&&stage===1;
     biscuitHalo.visible=bonusOpen&&stage===2;
     propGlow.visible=mugHalo.visible||biscuitHalo.visible;
+    if(lootTag) {
+      lootTag.hidden=!propGlow.visible;
+      if(propGlow.visible) {
+        const prop=stage===1?mug:plate;
+        bonusScreen.set(0,stage===1?.26:.17,0);
+        prop.localToWorld(bonusScreen).project(camera);
+        const x=T.MathUtils.clamp((1+bonusScreen.x)*50,14,86),y=T.MathUtils.clamp((1-bonusScreen.y)*50,19,78);
+        lootTag.style.left=x.toFixed(2)+'%';
+        lootTag.style.top=y.toFixed(2)+'%';
+        if(tagged!==stage) {
+          lootTag.textContent=stage===1?'Mug · +37':'Biscuit · +48';
+          tagged=stage;
+        }
+      }
+    }
     if(propGlow.visible) {
       if(stage===1) propGlow.position.set(-2.055,.775,-.50);
       else propGlow.position.set(1.59,.61,-.127);
@@ -629,9 +655,13 @@ export function createRoom(T, canvas, reduceMotion) {
   function setStage(index,claimed) {
     stage=index;looted=claimed;
     sun.color.setHex(tempts[index]);sun.intensity=intensities[index];
+    sun.position.x=index===1?-2.8:-4.2;
+    bounce.color.setHex([0xffead2,0xffeee0,0xc0cef1][index]);
+    bounce.intensity=[1.77,1.64,1.60][index];
+    lampPool.intensity=index===2?2.45:0;
   }
   const observer = new ResizeObserver(()=>render());
   observer.observe(canvas);
   render();
-  return { setState, setStage, pick };
+  return { setState, setStage, pick, freeze(on) {frozen=on;} };
 }

@@ -1,11 +1,11 @@
-import { phaseAt, warmthAt } from './timing.mjs?v=12';
+import { phaseAt, warmthAt } from './timing.mjs?v=13';
 
 export const stages=Object.freeze([
   Object.freeze({name:'The fake nap',wait:1750,jitter:2400,window:3300,bonus:null}),
-  Object.freeze({name:'The foam caper',wait:2300,jitter:2250,window:2900,
-    bonus:Object.freeze({kind:'mug',label:'Slurp the foam',result:'Foam slurped',duration:820,points:37})}),
-  Object.freeze({name:'Last biscuit',wait:2450,jitter:2450,window:2450,
-    bonus:Object.freeze({kind:'biscuit',label:'Swipe the biscuit',result:'Biscuit stolen',duration:930,points:48})}),
+  Object.freeze({name:'The foam caper',wait:2300,jitter:2250,window:3170,
+    bonus:Object.freeze({kind:'mug',label:'Slurp the foam',result:'Foam slurped',duration:1090,points:37})}),
+  Object.freeze({name:'Last biscuit',wait:2450,jitter:2450,window:2750,
+    bonus:Object.freeze({kind:'biscuit',label:'Swipe the biscuit',result:'Biscuit stolen',duration:1230,points:48})}),
 ]);
 export const maxScore=stages.reduce((x,s)=>x+100+(s.bonus?.points??0),0);
 
@@ -38,4 +38,30 @@ export function tally(results) {
     warmth:sum.warmth+r.warmth, loot:sum.loot+r.loot,
     total:sum.total+r.total, seats:sum.seats+(r.status==='won'?1:0),
   }),{warmth:0,loot:0,total:0,seats:0});
+}
+
+export function runLength(practice) {
+  return practice===null?stages.length:1;
+}
+
+export function recordRun(best,mode,score,practice) {
+  if(practice!==null||score<=best[mode]) return false;
+  best[mode]=score;
+  return true;
+}
+
+export function heistBadge(score) {
+  if(score.seats===3&&score.loot===85) return 'The full heist';
+  if(score.seats===3) return 'Couch connoisseur';
+  if(score.loot===85) return 'Snack specialist';
+  if(score.seats) return 'A warm little win';
+  return 'An excellent fake nap';
+}
+
+export function resumeClock(round,detour,elapsed) {
+  const lag=Math.max(0,elapsed);
+  return {
+    round:{cueAt:round.cueAt+lag,openAt:round.openAt+lag,closeAt:round.closeAt+lag},
+    detour:detour?{...detour,start:detour.start+lag,end:detour.end+lag}:null,
+  };
 }

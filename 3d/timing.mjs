@@ -31,6 +31,10 @@ export function shooPose(t) {
 const unit=x=>Math.max(0,Math.min(1,x));
 const smooth01=x=>{const p=unit(x);return p*p*(3-2*p);};
 
+export const couchFilmMs=2160;
+export const shooFilmMs=1250;
+export const returnFilmMs=960;
+
 export const pounceBeats=Object.freeze({launch:.064, front:.367, rear:.435, settle:.58});
 
 export function pouncePose(t) {

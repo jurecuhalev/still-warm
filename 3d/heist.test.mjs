@@ -35,3 +35,36 @@ test('totals independently track warmth, loot, and won seats',()=>{
   assert.deepEqual(tally(outcomes),{total:85,loot:85,warmth:0,seats:0});
   assert.equal(maxScore,385);
 });
+
+test('longer detour animation preserves the available time after a perfect bonus tap',()=>{
+  assert.equal(stages[1].window-stages[1].bonus.duration,2080);
+  assert.equal(stages[2].window-stages[2].bonus.duration,1520);
+});
+
+test('practice is one round and can never overwrite the best heist',async()=>{
+  const {runLength,recordRun}=await import('./heist.mjs');
+  const best={normal:200,slow:205};
+  assert.equal(runLength(null),3);
+  assert.equal(runLength(0),1);
+  assert.equal(recordRun(best,'normal',300,0),false);
+  assert.equal(best.normal,200);
+  assert.equal(recordRun(best,'slow',290,null),true);
+  assert.equal(best.slow,290);
+  assert.equal(best.normal,200);
+});
+
+test('badges distinguish a perfect heist from saving only the snacks',async()=>{
+  const {heistBadge}=await import('./heist.mjs');
+  assert.equal(heistBadge({seats:3,loot:85}),'The full heist');
+  assert.equal(heistBadge({seats:0,loot:85}),'Snack specialist');
+  assert.equal(heistBadge({seats:0,loot:0}),'An excellent fake nap');
+});
+
+test('resuming shifts warmth and every detour deadline by the same pause',async()=>{
+  const {resumeClock}=await import('./heist.mjs');
+  const round={cueAt:100,openAt:200,closeAt:2200},detour={kind:'mug',start:300,end:1390};
+  const shifted=resumeClock(round,detour,5000);
+  assert.deepEqual(shifted.round,{cueAt:5100,openAt:5200,closeAt:7200});
+  assert.deepEqual(shifted.detour,{kind:'mug',start:5300,end:6390});
+  assert.equal(detourState(detour,round,1000),detourState(shifted.detour,shifted.round,6000));
+});

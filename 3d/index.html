@@ -7,7 +7,7 @@
   <meta name="description" content="Watch Kaspi the whippet steal the warm spot in this tiny 3D couch heist.">
   <title>Still Warm 3D · Kaspi’s Couch Heist</title>
   <link rel="icon" type="image/svg+xml" href="../paw.svg">
-  <link rel="stylesheet" href="./play.css?v=12">
+  <link rel="stylesheet" href="./play.css?v=13">
 </head>
 <body>
   <main id="play" data-phase="loading">
@@ -30,6 +30,7 @@
     <section class="view" aria-label="Third-person view of Kaspi and the couch">
       <canvas id="room" aria-hidden="true"></canvas>
       <div class="loading-note" aria-hidden="true">SETTING THE SCENE<span>✦</span></div>
+      <span id="lootTag" class="loot-tag" hidden aria-hidden="true"></span>
       <span class="finder" aria-hidden="true"></span>
       <span class="hud"><span class="dot" aria-hidden="true"></span><span id="cameraTag">KASPI CAM</span></span>
       <span class="comic comic--cue" aria-hidden="true">Clink!</span>
@@ -44,15 +45,34 @@
       <h2 id="line">Setting the scene…</h2>
       <p id="detail">Kaspi is getting into position.</p>
     </section>
-    <div class="heat"><span>WARMTH</span><div class="meter" aria-hidden="true"><div id="fill"></div></div><b id="warmth">—</b></div>
+    <div class="heat"><span id="heatLabel">WARMTH</span><div class="meter" aria-hidden="true"><div id="fill"></div></div><b id="warmth">—</b></div>
     <div class="controls">
-      <button id="action" disabled><span id="actionText">Begin heist</span><span aria-hidden="true">↗</span></button>
-      <button id="bonus" hidden disabled type="button"><span id="bonusText"></span><span id="bonusValue" aria-hidden="true"></span></button>
+      <button id="action" aria-keyshortcuts="P" disabled><span id="actionText">Begin heist</span><span aria-hidden="true">↗</span></button>
+      <button id="bonus" aria-keyshortcuts="B" hidden disabled type="button"><span id="bonusText"></span><span id="bonusValue" aria-hidden="true"></span></button>
     </div>
     <div class="options">
       <span id="record">Best heist: —</span>
+      <button class="pause-button" id="pause" aria-keyshortcuts="Escape" type="button" hidden>Pause</button>
+      <label id="soundOption" hidden><input id="sound" type="checkbox"> Sound</label>
       <label><input id="gentle" type="checkbox"> Slow mode</label>
     </div>
+    <label class="practice" for="practice">Play
+      <select id="practice" disabled>
+        <option value="heist">Full three-round heist</option>
+        <option value="0">Practice: the fake nap</option>
+        <option value="1">Practice: the foam caper</option>
+        <option value="2">Practice: last biscuit</option>
+      </select>
+    </label>
+    <details class="receipt" id="receipt" hidden>
+      <summary id="badge">Heist recap</summary>
+      <ol id="roundReceipt"></ol>
+    </details>
+    <details class="rules">
+      <summary>How to play</summary>
+      <p>Wait for <b>Spot open</b>, then tap the couch or press <kbd>P</kbd>. Jump too early and you’ll get shooed. The longer you wait, the cooler the seat.</p>
+      <p>Tap the mug or saucer, or press <kbd>B</kbd>, for optional loot. Practice a single round without changing your best heist. <kbd>Esc</kbd> pauses.</p>
+    </details>
     <footer><span>THREE ROUNDS · TWO TEMPTATIONS</span><a href="https://github.com/jurecuhalev/still-warm">Source ↗</a></footer>
     <noscript><p>Turn on JavaScript to play. <a href="../">Back to the original game</a>.</p></noscript>
   </main>
@@ -66,6 +86,6 @@
       document.getElementById('detail').textContent = 'Reload to retry, or use the original 2D game above.';
     }, 10000);
   </script>
-  <script type="module" src="./play.mjs?v=12"></script>
+  <script type="module" src="./play.mjs?v=13"></script>
 </body>
 </html>

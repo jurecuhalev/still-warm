@@ -236,7 +236,7 @@ export function createKaspi(T) {
     jaw.rotation.x=-snap*.50-yawn*.62-sip*.30;
     tongue.position.z=-.103-sip*.072;
     tag.rotation.z=Math.sin(tick*9)*gait*.42+peek*.15;
-    tag.rotation.x=Math.sin(tick*7)*gait*.24;
+    tag.rotation.x=Math.sin(tick*7)*gait*.24+kick*.41-absorb*.30;
     head.scale.set(1+recoil*.045,1-snap*.08,1+snap*.095);
     head.rotation.y=tilt*.69+nap*.12-curl*.35+pointer*.23-peek*.40+shake*.34;
     head.rotation.z=tilt*.15-nap*.09+shake*.24;
@@ -297,7 +297,7 @@ export function createKaspi(T) {
       bone(l.upper,a,b,front?.038:.057);
       bone(l.lower,b,c,.032);
       l.joint.position.copy(b);
-      l.paw.position.copy(c);l.paw.position.z-=.026;l.paw.rotation.x=jump*(front?-.30:.8);
+      l.paw.position.copy(c);l.paw.position.z-=.026;l.paw.rotation.x=jump*(front?-.30:.8)+(front?-.36*reach+.28*absorb:.31*tuck-.57*kick);
     }
   }
   dog.scale.setScalar(.81);
