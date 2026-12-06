@@ -34,13 +34,13 @@ if (typeof document !== 'undefined') {
   const slow = get('gentle');
   const storageKey = 'still-warm-best-v1';
   const lines = {
-    idle: ['That’s your spot.', 'Wait until the human stands. Then tap to steal the cushion.', 'Begin heist', 'NOSE CAM'],
+    idle: ['That’s your spot, Kaspi.', 'Wait until the human stands. Then tap to steal the cushion.', 'Begin heist', 'NOSE CAM'],
     waiting: ['Hold that thought.', 'Human still planted. Keep one eye on the mug.', 'Pounce', 'OCCUPIED'],
     cue: ['Clink.', 'The mug’s down. Wait for the seat to clear.', 'Pounce', 'EARS UP'],
     open: ['Go, go, go!', 'The human’s up. Tap now while the cushion is warm.', 'Pounce now', 'SPOT OPEN'],
     won: ['Still warm.', '', 'Again?', 'CUSHION CLAIMED'],
-    early: ['Oh. Hello.', 'Too early. Pretend you were just stretching.', 'Try again', 'BUSTED'],
-    late: ['You snooze, you lose.', 'Human sat back down. An outrage, frankly.', 'Try again', 'RECLAIMED'],
+    early: ['Oh. Hello.', 'Too early. Kaspi was obviously just stretching.', 'Try again', 'BUSTED'],
+    late: ['You snooze, you lose.', 'Human sat back down. Kaspi would like to file a complaint.', 'Try again', 'RECLAIMED'],
   };
   let round = null;
   let phase = 'idle';

@@ -1,10 +1,10 @@
 # Still Warm
 
-A tiny illustrated browser game about a whippet and a warm couch.
+A tiny illustrated browser game about Kaspi the whippet and a warm couch.
 
 **[Play Still Warm](https://jurecuhalev.github.io/still-warm/)**
 
-Tap **Begin heist**, watch the human put down the mug, and pounce only when they leave the couch. Tap the scene or the large action button. Quick paws earn more warmth; **Slow mode** gives you a longer window. The best for each mode stays in your browser. No accounts, tracking, audio, or external assets.
+Tap **Begin heist**, watch the human put down the mug, and pounce only when they leave the couch. Tap the scene or the large action button. Quick paws earn more warmth; **Slow mode** gives you a longer window. The best for each mode stays in your browser. No accounts, tracking, audio, or external requests. Kaspi’s two dog-only reaction portraits are bundled as small WebP files; the room snapshots are not included.
 
 ## Work on it
 

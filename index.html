@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6edda">
-  <meta name="description" content="You are a whippet. The couch is warm. Your human can't sit there forever.">
+  <meta name="description" content="You are Kaspi the whippet. The couch is warm. Your human can't sit there forever.">
   <title>Still Warm — A Whippet Heist</title>
   <link rel="icon" type="image/svg+xml" href="./paw.svg">
-  <link rel="stylesheet" href="./style.css">
-  <script defer src="./game.js"></script>
+  <link rel="stylesheet" href="./style.css?v=2">
+  <script defer src="./game.js?v=2"></script>
 </head>
 <body>
   <main class="game" id="game" data-phase="idle">
     <header>
       <p class="eyebrow"><span aria-hidden="true">✦</span> A WHIPPET HEIST <span aria-hidden="true">✦</span></p>
       <h1>Still <em>Warm</em></h1>
-      <p class="intro">Four paws. One warm spot. Zero remorse.</p>
+      <p class="intro">Starring Kaspi. Four paws, zero remorse.</p>
     </header>
 
     <button class="scene" id="scene" type="button" aria-label="Start the couch heist">
@@ -96,6 +96,11 @@
           <path d="m155 161 17-11-2 11-8 8" fill="#956765"/>
           <path d="M140 172q3 3 6 0m-33 2-3 3 5 2" fill="none"/>
           <path d="M191 172q-12-4-23 6m-41 10 11-2" fill="none"/>
+          <g transform="translate(154 180)" fill="#9d959e" stroke-width="1.5">
+            <path d="M-5 5c1-3 5-6 10-5s9 2 9 8-11 7-16 5q-5-3-3-8z"/>
+            <ellipse cx="9" cy="3" rx="3" ry="3"/><ellipse cx="16" cy="6" rx="3.5" ry="4"/>
+            <circle cx="13" cy="7" r=".7" fill="#49313c" stroke="none"/>
+          </g>
           <text x="202" y="144" font-size="17" font-family="Georgia" fill="#ffe1a0" stroke="none">z z z</text>
         </g>
 
@@ -105,6 +110,14 @@
           <path d="M11 286q8-21 32-37m15-14 17-9m-12 17 19-10" fill="none" stroke="#99796b" stroke-width="2"/>
         </g>
       </svg>
+      <span class="reaction reaction--alert" aria-hidden="true">
+        <img src="./assets/kaspi-alert.webp" width="299" height="520" alt="">
+        <span class="reaction-caption"><span class="intro-credit">KASPI</span><span class="win-credit">MY SPOT.</span></span>
+      </span>
+      <span class="reaction reaction--side-eye" aria-hidden="true">
+        <img src="./assets/kaspi-side-eye.webp" width="263" height="520" alt="">
+        <span class="reaction-caption">…EXCUSE ME?</span>
+      </span>
       <span class="view-label"><span class="signal" aria-hidden="true"></span><span id="view">NOSE CAM</span></span>
     </button>
 

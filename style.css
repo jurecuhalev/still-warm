@@ -82,3 +82,27 @@ footer a { color: var(--berry); }
   .game { min-height: 0; padding: 1.35rem 1.65rem 1.1rem; border: 1px solid var(--edge); border-radius: 19px; box-shadow: 0 16px 45px #4c2b3421; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+
+/* Kaspi pops into the illustrated nose-cam as a little photo sticker. */
+.reaction {
+  display: none; position: absolute; z-index: 1;
+  right: 4.5%; bottom: 8%; width: 23%;
+  aspect-ratio: 4 / 5; padding: 3px 4px 0;
+  background: #fffaf0; border: 1px solid #634253; border-radius: 6px;
+  box-shadow: 2px 3px 0 #462d3c87;
+  transform: rotate(7deg);
+  pointer-events: none;
+}
+.reaction img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
+.reaction-caption {
+  font: 800 clamp(.48rem, 2vw, .65rem)/1.1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .045em; color: #682f42; padding: .23em 0 .45em; white-space: nowrap;
+}
+.win-credit, [data-phase="won"] .intro-credit { display: none; }
+[data-phase="won"] .win-credit { display: inline; }
+[data-phase="idle"] .reaction--alert, [data-phase="won"] .reaction--alert,
+[data-phase="early"] .reaction--side-eye, [data-phase="late"] .reaction--side-eye {
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: center;
+}
+.reaction--side-eye { transform: rotate(-6deg); background: #fff; }
+.view-label { z-index: 2; }
