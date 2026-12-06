@@ -1,6 +1,6 @@
 # Still Warm: 3D couch heist
 
-A three-round, third-person Three.js game. Tap the couch or hit **Pounce** when the human leaves. The earlier the landing, the more warmth you bank. In round two you can slurp the foam from the mug, and in round three you can swipe the biscuit. Tap a prop or use the matching button. A detour costs time while the cushion is cooling; a completed detour earns loot even if you miss the seat. The final score adds warmth and loot across all three attempts.
+A three-round, third-person Three.js game. Tap the couch or hit **Pounce** when the human leaves. The earlier the landing, the more warmth you bank. In round two you can slurp the foam from the mug, and in round three you can swipe the biscuit. Tap a prop or use the matching button. A detour costs time while the cushion is cooling; a completed detour earns loot even if you miss the seat. The final score adds warmth and loot across all three attempts. Watch for tiptoeing paws, a foam moustache, and the biscuit in Kaspi’s mouth.
 
 - Play: https://jurecuhalev.github.io/still-warm/3d/
 - Original 2D game: https://jurecuhalev.github.io/still-warm/

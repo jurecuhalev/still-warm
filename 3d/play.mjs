@@ -1,6 +1,6 @@
-import { phaseAt, warmthAt, cuddlePose, shooPose } from './timing.mjs?v=7';
-import { stages, maxScore, heistRound, beginDetour, detourState, scoredRound, tally } from './heist.mjs?v=7';
-import { createRoom } from './room.mjs?v=7';
+import { phaseAt, warmthAt, cuddlePose, shooPose, seatReturnPose } from './timing.mjs?v=8';
+import { stages, maxScore, heistRound, beginDetour, detourState, scoredRound, tally } from './heist.mjs?v=8';
+import { createRoom } from './room.mjs?v=8';
 
 const get=id=>document.getElementById(id);
 const root=get('play'), canvas=get('room'), action=get('action'), slow=get('gentle'), bonus=get('bonus');
@@ -79,18 +79,18 @@ function display(next,hint) {
 function resolveDetour(now) {
   const status=detourState(detour,round,now);
   if(status==='claimed') {
-    claimed=true;detour=null;room.setStage(stageIndex,true);
+    claimed=true;detour=null;delete root.dataset.detour;room.setStage(stageIndex,true);
     if(phase==='open') get('cameraTag').textContent=stage().bonus.result;
     updateControls();updateBoard();
   } else if(status==='missed') {
-    detour=null;
+    detour=null;delete root.dataset.detour;
   }
 }
 function reportEnd(next,now) {
   const old=round;
   const result=scoredRound(stage(),old,now,next,claimed);
   results.push(result);
-  round=null;detour=null;finishedAt=now;
+  round=null;detour=null;delete root.dataset.detour;finishedAt=now;
   cancelAnimationFrame(frame);
   const completed=results.length===stages.length;
   const warm=next==='won'?result.warmth+'% warmth. ':messages[next][1]+' ';
@@ -113,19 +113,21 @@ function reportEnd(next,now) {
   if(next==='won') {
     heat(result.warmth);
     if(motion.matches) room.setState(next,null,endPose,now);
-    else animateEnd(next,old,1260,cuddlePose,endPose);
+    else animateEnd(next,old,1260,cuddlePose,endPose,1520);
   } else if(next==='early'&&!motion.matches) {
     animateEnd(next,null,935,shooPose,startPose);
+  } else if(next==='late'&&!motion.matches) {
+    animateEnd(next,null,710,seatReturnPose,startPose);
   } else {
     room.setState(next,null,startPose,now);
   }
 }
-function animateEnd(next,old,duration,poseAt,terminal) {
+function animateEnd(next,old,duration,poseAt,terminal,linger=0) {
   animationAt=performance.now();
   function animate() {
     const now=performance.now(),p=Math.min(1,(now-animationAt)/duration);
     room.setState(next,p<1?old:null,p===1?terminal:poseAt(p),now);
-    if(p<1) frame=requestAnimationFrame(animate);
+    if(now-animationAt<duration+linger) frame=requestAnimationFrame(animate);
     else animationAt=null;
   }
   animate();
@@ -146,7 +148,7 @@ function takeDetour() {
   if(!round) return;
   const next=beginDetour(stage(),round,performance.now(),claimed,!!detour);
   if(!next) return;
-  detour=next;
+  detour=next;root.dataset.detour=next.kind;
   get('cameraTag').textContent=next.kind==='mug'?'SLURRRP':'BISCUIT RUN';
   updateControls();
 }
@@ -156,7 +158,7 @@ function startRound(now) {
   if(results.length>=stages.length) results=[];
   if(!results.length) mode=slow.checked?'slow':'normal';
   stageIndex=results.length;
-  claimed=false;detour=null;
+  claimed=false;detour=null;delete root.dataset.detour;
   room.setStage(stageIndex,false);
   round=heistRound(stageIndex,now,Math.random,mode==='slow');
   tick();
@@ -192,7 +194,7 @@ try {
     if(!document.hidden) return;
     cancelAnimationFrame(frame);
     if(round) {
-      round=null;detour=null;claimed=false;
+      round=null;detour=null;claimed=false;delete root.dataset.detour;
       room.setStage(stageIndex,false);
       display('paused');
       room.setState('idle',null,startPose,performance.now());
@@ -200,7 +202,7 @@ try {
     animationAt=null;
   });
   canvas.addEventListener('webglcontextlost',()=>{
-    cancelAnimationFrame(frame);round=null;detour=null;animationAt=null;
+    cancelAnimationFrame(frame);round=null;detour=null;animationAt=null;delete root.dataset.detour;
     display('unsupported','The 3D view stopped. Reload, or play the original 2D game above.');
   });
 } catch(error) {

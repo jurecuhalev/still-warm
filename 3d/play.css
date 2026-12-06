@@ -109,3 +109,17 @@ footer { border-top: 1px solid var(--edge); padding-top: .62rem; color: var(--so
 #bonusValue {font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.70rem;white-space:nowrap;}
 [data-phase="unsupported"] .shift-board {display:none;}
 @media (min-width:460px) {.beats {gap:.4rem;} .beats li {padding-inline:.51rem;} .shift-board {font-size:.65rem;}}
+
+.comic--slurp { left: 10%; top: 35%; transform: rotate(-12deg); color:#543e58; background:#fff0d6; }
+.comic--crunch { right: 12%; top: 35%; transform: rotate(12deg); color:#593325; background:#ffdf9c; }
+[data-detour="mug"] .comic--slurp, [data-detour="biscuit"] .comic--crunch {
+  display:block;animation:lootbeat .44s .27s both;
+}
+@keyframes lootbeat {
+  0% { opacity:0; transform:translateY(.25rem) rotate(-8deg) scale(.52); }
+  33%,72% {opacity:1;transform:translateY(0) scale(1.05) rotate(-4deg);}
+  100% {opacity:0;transform:translateY(-.38rem) scale(.99) rotate(4deg);}
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-detour="mug"] .comic--slurp, [data-detour="biscuit"] .comic--crunch { animation:none; }
+}

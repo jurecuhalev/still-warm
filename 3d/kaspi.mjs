@@ -90,15 +90,40 @@ export function createKaspi(T) {
     for(let i=0;i<3;i++)oval(head,0x877970,[.005,.003,.006],[side*(.051+i%2*.003),-.049+i*.011,-.170-i*.010]);
   }
 
-  // The cutout’s silhouette: one tall ear and one cocked sideways.
+  // Angular, folded cartilage modeled after Kaspi's two different ears.
   const ears=[];
   for(const side of [-1,1]) {
-    const ear=new T.Group(); ear.position.set(side*.072,.056,.051); head.add(ear);
-    const outer=oval(ear,0x806253,[.040,.103,.025],[0,.075,.016]);outer.rotation.x=-.25;
-    oval(ear,0xa77b72,[.028,.076,.013],[0,.082,-.007]);
-    oval(ear,side===-1?0x775849:0x9a745d,[.025,.046,.017],[0,.146,.028]).rotation.x=-.15;
+    const ear=new T.Group();ear.position.set(side*.072,.056,.051);head.add(ear);
+    const outer=new T.Shape();
+    outer.moveTo(-.035,0);outer.quadraticCurveTo(-.055,.066,-.019,.138);
+    outer.quadraticCurveTo(.002,.20,.027,.154);outer.quadraticCurveTo(.052,.109,.039,.037);
+    outer.quadraticCurveTo(.020,.003,-.035,0);
+    const rim=new T.Mesh(new T.ExtrudeGeometry(outer,{
+      depth:.016,bevelEnabled:true,bevelSegments:1,bevelSize:.007,bevelThickness:.008,curveSegments:5,
+    }),fur(side<0?0x775849:0x9a745d));
+    ear.add(rim);
+    const lining=new T.Shape();
+    lining.moveTo(-.021,.031);lining.quadraticCurveTo(-.033,.079,-.014,.133);
+    lining.quadraticCurveTo(.004,.162,.015,.136);lining.quadraticCurveTo(.030,.093,.019,.055);
+    lining.quadraticCurveTo(.011,.026,-.021,.031);
+    const pink=fur(0xb78a78).clone();pink.side=T.DoubleSide;
+    const inset=new T.Mesh(new T.ShapeGeometry(lining,5),pink);
+    inset.position.z=-.009;ear.add(inset);
+    oval(ear,0x95695a,[.026,.041,.013],[.003,.045,-.012]).rotation.z=-.27;
     ears.push(ear);
   }
+
+  const foamBeard=new T.Group(), carriedBiscuit=new T.Group();
+  head.add(foamBeard,carriedBiscuit);
+  for(const [x,y,z,r] of [
+    [-.043,-.055,-.193,.022],[-.027,-.062,-.218,.023],[-.006,-.065,-.226,.016],
+    [.018,-.060,-.219,.025],[.043,-.052,-.197,.021],[.055,-.051,-.177,.010],
+  ]) oval(foamBeard,0xffefd0,[r,r*.59,r*.75],[x,y,z]);
+  const snack=oval(carriedBiscuit,0xcc955b,[.095,.019,.035],[0,-.059,-.214]);snack.rotation.z=-.16;
+  for(const side of [-1,1]) for(const turn of [-1,1]) {
+    oval(carriedBiscuit,0xd4a067,[.031,.021,.027],[side*.088,-.06+side*(-.012),-.214+turn*.026]);
+  }
+  for(const x of [-.045,-.015,.022,.054])oval(carriedBiscuit,0x92623f,[.007,.004,.006],[x,-.044,-.219]);
 
   const tail=new T.Group();tail.position.set(0,.452,.403);spine.add(tail);
   const points=[new T.Vector3(0,0,0),new T.Vector3(0,-.044,.106),new T.Vector3(.012,-.156,.22),new T.Vector3(.022,-.225,.357),new T.Vector3(.011,-.204,.432)];
@@ -151,11 +176,15 @@ export function createKaspi(T) {
     bodyVertices.needsUpdate=true;
     // The faceted shader derives its normals from the deformed triangles.
   }
-  function animate({nap=0,alert=0,crouch=0,jump=0,stretch=0,rest=0,tilt=0,tick=0,curl=0,sniff=0}) {
+  function animate({nap=0,alert=0,crouch=0,jump=0,stretch=0,rest=0,tilt=0,tick=0,curl=0,sniff=0,gait=0,step=0,loot=null}) {
     curlBody(curl);
-    const breath=Math.sin(tick*3.7)*nap*.008;
-    const drop=.263*nap+.115*crouch+.149*rest;
-    spine.position.y=-drop+stretch*.043+breath;
+    const breath=Math.sin(tick*3.7)*(nap+curl*.7)*.008;
+    const drop=.263*nap+.115*crouch+.149*rest+gait*.029;
+    spine.position.y=-drop+stretch*.043+breath+Math.sin(step*Math.PI*4)*gait*.019;
+    spine.rotation.z=Math.sin(step*Math.PI*2)*gait*.075;
+    foamBeard.visible=loot==='mug';
+    carriedBiscuit.visible=loot==='biscuit';
+    carriedBiscuit.rotation.z=Math.sin(step*Math.PI*2)*gait*.11;
     spine.rotation.x=-stretch*.15+rest*.10+nap*.047;
     curve(neck.position,0,.554-nap*.089-curl*.053,-.306,curl);
     curve(collar.position,0,.609-curl*.053,-.348,curl);
@@ -163,21 +192,26 @@ export function createKaspi(T) {
     curve(tag.position,.037,.583-curl*.053,-.440,curl);
     neck.rotation.y=(-.306+.04)*curl/.296;
     neck.rotation.x=crouch*.24+rest*.31+nap*(-.90+alert*.54)-curl*.88+sniff*.28+Math.sin(tick*2.6)*.021;
-    head.rotation.x=nap*.30+curl*.23;
+    head.rotation.x=nap*.30+curl*.23+Math.sin(step*Math.PI*4)*gait*.075;
     head.rotation.y=tilt*.69+nap*.12-curl*.35;
     head.rotation.z=tilt*.15-nap*.09;
     ears[0].rotation.set(-.08-nap*.16+alert*.28,0,.29+nap*.27-alert*.33+Math.sin(tick*3.1)*.059);
     ears[1].rotation.set(-.35-nap*.14,0,-1.00-stretch*.17);
     for(let i=0;i<2;i++) lids[i].scale.y=(1-nap*(i?.43:.76)+nap*alert*(i?.33:.65))*(1-curl*.91);
     curve(tail.position,0,.452,.403,curl);
-    tail.rotation.y=Math.sin(tick*(rest?7:4.5))*(rest?.55:.25)*(1-nap*.85)*(1-curl)+jump*.25+curl*2.17;
+    tail.rotation.y=Math.sin(tick*(loot?17:rest?7:4.5))*((loot?.70:rest?.55:.25)+gait*.24)*(1-nap*.85)*(1-curl)+jump*.25+curl*2.17;
     tail.rotation.x=jump*.42-rest*.12-nap*.29;
     for(const l of legs) {
       const {front,side}=l, z=front?-.296:.306;
       const spread=side*(.097+rest*.035+stretch*.024+nap*(front?.016:.068));
+      const stride=step*Math.PI*2+(side===(front?1:-1)?0:Math.PI);
+      const swing=Math.sin(stride)*gait*.148;
+      const pawLift=Math.max(0,Math.cos(stride))*gait*.088;
       a.set(side*.115,.409-drop,z);
       b.set(spread,.188-drop*.37+jump*(front?.152:.107)-nap*.049,z+(front?.027:-.060)+jump*(front?-.139:.09)+rest*(front?-.193:.10)+nap*(front?-.102:.018));
       c.set(spread,.041+jump*(front?.159:.21),z+(front?-.036:.027)+jump*(front?-.228:.222)+rest*(front?-.278:.138)+nap*(front?-.283:-.130));
+      b.y+=pawLift*.54;b.z+=swing*.52;
+      c.y+=pawLift;c.z+=swing;
       curve(a,a.x,a.y,a.z,curl);
       curve(b,b.x+curl*.060,b.y,b.z,curl);
       curve(c,c.x+curl*.129,c.y,c.z,curl);

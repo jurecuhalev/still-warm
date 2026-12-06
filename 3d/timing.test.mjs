@@ -48,3 +48,22 @@ test('the cushion impact starts at seat contact, not during the jump',()=>{
   assert.equal(cuddlePose(.47).contact,0);
   assert.ok(cuddlePose(.56).contact>.5);
 });
+
+test('the detour pauses to eat, turns, and returns to the rug',async()=>{
+  const {scamperPose}=await import('./timing.mjs');
+  assert.equal(scamperPose(0).reach,0);
+  assert.ok(scamperPose(.2).pace>.9);
+  assert.equal(scamperPose(.48).reach,1);
+  assert.equal(scamperPose(.48).pace,0);
+  assert.equal(scamperPose(.48).gotLoot,false);
+  assert.equal(scamperPose(.50).gotLoot,true);
+  assert.equal(scamperPose(.70).turn,1);
+  assert.equal(scamperPose(1).reach,0);
+});
+
+test('the human walks back from offscreen before the timeout pose settles',async()=>{
+  const {seatReturnPose}=await import('./timing.mjs');
+  assert.equal(seatReturnPose(0).returning,1);
+  assert.equal(seatReturnPose(.5).returning,.5);
+  assert.equal(seatReturnPose(1).returning,0);
+});
