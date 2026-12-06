@@ -21,6 +21,7 @@ const messages = {
   unsupported: ['This room needs WebGL 2.', 'Try reloading, or play the original 2D game above.', 'Begin heist', 'NOSE CAM'],
 };
 
+let startup='download';
 let phase='loading', round=null, jumpAt=null, finishedAt=-Infinity, frame=0, shown=-1, room;
 let best={ normal:0, slow:0 };
 try {
@@ -105,8 +106,7 @@ function play() {
 }
 try {
   const T=await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js');
-  const context=canvas.getContext('webgl2');
-  if(!context) throw Error('WebGL 2 unavailable');
+  startup='renderer';
   room=createRoom(T,canvas,motion.matches);
   clearTimeout(window.stillWarmLoadTimeout);
   display('idle');
@@ -128,7 +128,11 @@ try {
     cancelAnimationFrame(frame); round=null; jumpAt=null;
     display('unsupported','The 3D view stopped. Reload, or play the original 2D game above.');
   });
-} catch (_) {
+} catch (error) {
+  console.warn('Still Warm 3D startup ('+startup+'):',error);
   clearTimeout(window.stillWarmLoadTimeout);
-  display('unsupported');
+  display('unsupported',startup==='download'
+    ? 'The 3D library couldn’t load. Reload, or play the original 2D game above.'
+    : 'Reload with WebGL enabled, or play the original 2D game above.');
+  get('line').textContent='The 3D room didn’t open.';
 }
