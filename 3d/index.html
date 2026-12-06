@@ -7,7 +7,7 @@
   <meta name="description" content="A Three.js couch heist from Kaspi the whippet’s point of view.">
   <title>Still Warm 3D · Kaspi’s Couch Heist</title>
   <link rel="icon" type="image/svg+xml" href="../paw.svg">
-  <link rel="stylesheet" href="./play.css">
+  <link rel="stylesheet" href="./play.css?v=3">
 </head>
 <body>
   <main id="play" data-phase="loading">
@@ -24,6 +24,8 @@
       <div class="loading-note" aria-hidden="true">SETTING THE SCENE<span>✦</span></div>
       <span class="finder" aria-hidden="true"></span>
       <span class="hud"><span class="dot" aria-hidden="true"></span><span id="cameraTag">NOSE CAM</span></span>
+      <span class="comic comic--cue" aria-hidden="true">Clink!</span>
+      <span class="comic comic--landing" aria-hidden="true">fwump</span>
       <div class="reaction" aria-hidden="true"><img src="../assets/kaspi-side-eye.webp" width="263" height="520" alt=""><span>NOT FAIR.</span></div>
     </section>
     <section class="status" role="status" aria-live="polite" aria-atomic="true">
@@ -49,6 +51,6 @@
       document.getElementById('detail').textContent = 'Reload to retry, or use the original 2D game above.';
     }, 10000);
   </script>
-  <script type="module" src="./play.mjs?v=2"></script>
+  <script type="module" src="./play.mjs?v=3"></script>
 </body>
 </html>

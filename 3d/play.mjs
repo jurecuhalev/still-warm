@@ -1,5 +1,5 @@
 import { roundAt, phaseAt, warmthAt, jumpPose } from './timing.mjs';
-import { createRoom } from './room.mjs';
+import { createRoom } from './room.mjs?v=3';
 
 const get = id => document.getElementById(id);
 const root = get('play');
@@ -68,8 +68,8 @@ function reportEnd(next, now, score=0) {
       jumpAt=now;
       function animate() {
         const t=performance.now();
-        const p=Math.min(1,(t-jumpAt)/480);
-        room.setState(next,p<1?old:null,p===1?endPose:jumpPose(p),t);
+        const p=Math.min(1,(t-jumpAt)/575);
+        room.setState(next,p<1?old:null,p===1?endPose:{...jumpPose(p),progress:p},t);
         if(p<1) frame=requestAnimationFrame(animate);
         else jumpAt=null;
       }
