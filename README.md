@@ -17,3 +17,8 @@ Then open http://localhost:8000. Run the timing tests with:
     node --test game.test.cjs
 
 The game uses plain HTML, CSS, SVG and JavaScript. GitHub Pages serves the root of the main branch. This first playtest focuses on the cushion caper; mugs and snacks can become their own choices in later levels.
+
+
+## 3D couch heist
+
+[Play the three-round 3D heist](https://jurecuhalev.github.io/still-warm/3d/) or read [the 3D playtest notes](3d/README.md). The original 2D game is still available above.
