@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6edda">
+  <meta name="description" content="You are a whippet. The couch is warm. Your human can't sit there forever.">
+  <title>Still Warm — A Whippet Heist</title>
+  <link rel="icon" type="image/svg+xml" href="./paw.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./game.js"></script>
+</head>
+<body>
+  <main class="game" id="game" data-phase="idle">
+    <header>
+      <p class="eyebrow"><span aria-hidden="true">✦</span> A WHIPPET HEIST <span aria-hidden="true">✦</span></p>
+      <h1>Still <em>Warm</em></h1>
+      <p class="intro">Four paws. One warm spot. Zero remorse.</p>
+    </header>
+
+    <button class="scene" id="scene" type="button" aria-label="Start the couch heist">
+      <svg viewBox="0 0 480 315" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <pattern id="wall" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M1 0v32" stroke="#997a8c" stroke-opacity=".3"/><circle cx="16" cy="13" r="1.2" fill="#aa8e9b"/></pattern>
+          <pattern id="rug" width="12" height="12" patternUnits="userSpaceOnUse"><path d="m-2 2 4-4m-2 16L14 0M10 14l4-4" stroke="#783a4a" stroke-width="1" opacity=".48"/></pattern>
+          <radialGradient id="warmth"><stop stop-color="#ffeaa1" stop-opacity=".95"/><stop offset="1" stop-color="#ffd185" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="480" height="315" fill="#644859"/>
+        <rect width="480" height="226" fill="url(#wall)"/>
+        <path d="M0 216h480v12H0z" fill="#483044"/><path d="M0 228h480v87H0z" fill="#89645e"/>
+        <path d="M73 229 30 315m132-86-25 86m110-86v86m87-86 27 86m65-86 40 86" stroke="#6b4c4e" opacity=".65"/>
+        <path d="M0 251h480M0 276h480M0 302h480" stroke="#6b4c4e" opacity=".6"/>
+
+        <g transform="translate(78 29)">
+          <rect x="3" y="5" width="112" height="88" rx="3" fill="#483142"/>
+          <rect width="112" height="88" rx="3" fill="#bb875c" stroke="#402c38" stroke-width="3"/>
+          <rect x="7" y="7" width="98" height="74" fill="#455363" stroke="#f4cf97" stroke-width="2"/>
+          <circle cx="82" cy="27" r="10" fill="#f3d9a6"/>
+          <path d="m8 74 28-29 17 16 15-10 37 25v5H7z" fill="#687c75"/>
+          <path d="m8 78 35-18 25 14 15-5 22 9v3H7z" fill="#344c4f"/>
+          <path d="M56 8v72M8 45h96" stroke="#bb875c" stroke-width="3"/>
+        </g>
+
+        <g stroke="#46313d" stroke-width="3" stroke-linejoin="round">
+          <path d="M421 113v137m-17 1h35" stroke="#bc9575" stroke-width="4" stroke-linecap="round"/>
+          <path d="M407 55h28l17 53h-61z" fill="#e7bc84"/>
+          <path d="M412 58l-9 47m26-47 10 47" stroke="#b37d58" stroke-width="1.5"/>
+          <path d="M398 110h48" stroke="#ffe0a2" stroke-width="3"/>
+        </g>
+
+        <ellipse cx="244" cy="273" rx="173" ry="33" fill="#bc7372"/>
+        <ellipse cx="244" cy="273" rx="161" ry="26" fill="url(#rug)" stroke="#d8978c" stroke-width="2"/>
+        <ellipse cx="238" cy="242" rx="154" ry="16" fill="#4a3340" opacity=".55"/>
+        <g stroke="#482d38" stroke-width="3.2" stroke-linejoin="round">
+          <path d="m106 225-3 15h12l6-15m236 0 5 15h13l-2-15" fill="#b38259"/>
+          <rect x="90" y="112" width="298" height="94" rx="24" fill="#a45761"/>
+          <rect x="101" y="121" width="135" height="74" rx="18" fill="#b76770"/>
+          <rect x="239" y="121" width="137" height="74" rx="18" fill="#b76770"/>
+          <path d="M119 143c15-13 95-13 108 0m26 0c18-12 94-12 111 0" fill="none" stroke="#cc7c81" stroke-width="2"/>
+          <path d="M91 195h298l-7 32H99z" fill="#814454"/>
+          <path d="M112 175h113q13 0 14 14v12H99v-12q0-14 13-14zm140 0h114q14 0 14 14v12H239v-12q0-14 13-14z" fill="#ce7b7f"/>
+          <path d="M78 164q20-10 34 3v58H88q-12-3-12-15v-41q0-4 2-5zm324 0q-20-10-34 3v58h24q12-3 12-15v-41q0-4-2-5z" fill="#b55f6c"/>
+          <path d="M83 171q10-6 21 0m272 0q11-6 21 0" fill="none" stroke="#d98489" stroke-width="2"/>
+          <path d="M324 155q-5-26 13-30l25 3q7 12 0 40l-27 4z" fill="#d0a76c"/>
+          <path d="m332 152 13-13 14 12-11 11z" fill="#ead194" stroke="#b48361" stroke-width="1.5"/>
+        </g>
+
+        <g id="heat">
+          <ellipse cx="172" cy="186" rx="72" ry="27" fill="url(#warmth)"/>
+          <path d="M154 177c-11-8 9-11 0-20m18 18c-12-9 10-13 0-25m16 27c-8-7 8-11 0-20" fill="none" stroke="#fff1bc" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M123 160v9m-4-4h8m90-9v9m-4-4h8" stroke="#fbe4a9" stroke-width="1.6" stroke-linecap="round"/>
+        </g>
+
+        <g id="human" stroke="#49323d" stroke-width="2.6" stroke-linejoin="round">
+          <path d="M147 158c-21 7-25 22-18 33l12 27-9 9 2 7h15l8-8-7-32 19 5 11 26-9 6 2 6 17 1 7-9-11-39q-2-12-16-16l-8-17z" fill="#5c677f"/>
+          <path d="M144 143c-19 2-24 13-15 33q14 13 44 6l12-27q-4-15-23-17z" fill="#899573"/>
+          <path d="M147 136v11q7 7 15-1l-1-12" fill="#e4a77d"/>
+          <path d="M173 113q10 16-4 27-11 8-24-3l-5-17 14-14z" fill="#e4ae86"/>
+          <path d="M141 131q-12-10-4-23 13-14 30-7 14 4 14 16l-8 3-5-8q-8 10-21 8l2 11z" fill="#583846"/>
+          <path d="M170 125h1m-8 9 5-1" stroke-linecap="round"/>
+          <path d="M171 151q11 1 12 12l18 11-2 6-26-8-10-14" fill="#899573"/>
+          <path d="m198 174 10-2 5 4-3 6-11-2" fill="#e4ae86"/>
+          <path class="held-mug" d="M206 162h12v12h-12z m12 2q8-1 5 5l-5 2" fill="#e3c18b"/>
+        </g>
+
+        <g stroke="#4b3240" stroke-width="2.5" stroke-linejoin="round">
+          <path d="m62 214-8 39m33-39 6 39" stroke="#573642" stroke-width="4"/>
+          <ellipse cx="74" cy="213" rx="35" ry="8" fill="#c18d66"/>
+          <g id="mug"><path d="M66 192h15l-1 17H67z m15 3q11 0 7 7l-7 2" fill="#e2bb79"/><path d="M69 188q7-4 1-8m8 7q6-5 0-9" fill="none" stroke="#fce4b4" stroke-width="1.4" stroke-linecap="round"/></g>
+        </g>
+
+        <g id="sleeping" stroke="#49313c" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M122 170q7-21 33-21 40-5 51 18 2 19-24 20h-36l-16 5-9-2 13-6q-18-1-12-14z" fill="#c99f77"/>
+          <path d="M195 180q25-2 22-17-1-5-5-5" fill="none" stroke="#c99f77" stroke-width="5"/>
+          <path d="M177 158q-24-12-29 6-10 6-24 6l-12 4q-5 7 9 9l26-1 20-5" fill="#d7ae86"/>
+          <path d="m155 161 17-11-2 11-8 8" fill="#956765"/>
+          <path d="M140 172q3 3 6 0m-33 2-3 3 5 2" fill="none"/>
+          <path d="M191 172q-12-4-23 6m-41 10 11-2" fill="none"/>
+          <text x="202" y="144" font-size="17" font-family="Georgia" fill="#ffe1a0" stroke="none">z z z</text>
+        </g>
+
+        <g id="nose" stroke="#412d3a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M0 315v-56q12-25 36-32l35-27q10 0 26 10 17 13 8 24l-40 29q-15 22-20 52z" fill="#d2a57c"/>
+          <path d="M72 201q13-2 25 9 14 10 11 17-8 5-19-3l-16-8z" fill="#3d303c"/>
+          <path d="M11 286q8-21 32-37m15-14 17-9m-12 17 19-10" fill="none" stroke="#99796b" stroke-width="2"/>
+        </g>
+      </svg>
+      <span class="view-label"><span class="signal" aria-hidden="true"></span><span id="view">NOSE CAM</span></span>
+    </button>
+
+    <div class="readout" id="readout" role="status" aria-live="polite" aria-atomic="true">
+      <h2 id="line">That’s your spot.</h2>
+      <p id="detail">Wait until the human stands. Then tap to steal the cushion.</p>
+    </div>
+
+    <div class="heat-strip"><span>WARMTH</span><div class="meter" aria-hidden="true"><div id="fill"></div></div><span id="heatText">—</span></div>
+
+    <button class="action" id="action" type="button"><span id="actionText">Begin heist</span><span aria-hidden="true">↗</span></button>
+    <div class="options">
+      <span id="record">Best warmth: —</span>
+      <label><input id="gentle" type="checkbox"> Slow mode</label>
+    </div>
+
+    <footer><span>THE CUSHION CAPER · 01</span><a href="https://github.com/jurecuhalev/still-warm">Source ↗</a></footer>
+    <noscript><p>Still Warm needs JavaScript to play.</p></noscript>
+  </main>
+</body>
+</html>
