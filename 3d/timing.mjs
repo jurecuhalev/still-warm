@@ -1,0 +1,19 @@
+export function roundAt(start, random, gentle = false) {
+  const cueAt = start + 850 + random() * 1750;
+  const openAt = cueAt + 500 + random() * 420;
+  return { cueAt, openAt, closeAt: openAt + (gentle ? 4800 : 2550) };
+}
+export function phaseAt(r, time) {
+  if (time < r.cueAt) return 'waiting';
+  if (time < r.openAt) return 'cue';
+  if (time < r.closeAt) return 'open';
+  return 'late';
+}
+export function warmthAt(r, time) {
+  if (phaseAt(r, time) !== 'open') return 0;
+  return Math.max(1, Math.ceil(100 * (r.closeAt - time) / (r.closeAt - r.openAt)));
+}
+export function jumpPose(t) {
+  const p = Math.min(1, Math.max(0, t));
+  return { travel: 1 - (1 - p) ** 2, lift: Math.sin(Math.PI * p) };
+}
