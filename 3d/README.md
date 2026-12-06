@@ -1,6 +1,6 @@
 # Still Warm: 3D playtest
 
-A separate Three.js take on Still Warm. The camera starts behind Kaspi so you can see the brindled whippet wind up and leap. Wait for the human to leave, then tap the couch or use the Pounce button. The camera follows Kaspi onto the squishy cushion and the plush toy bounces. No movement stick or camera dragging. The mug is the timing cue; snacks and other spaces are not in this playtest.
+A separate Three.js take on Still Warm. The camera starts behind Kaspi so you can see the brindled whippet fake a nap, perk up and leap. Wait for the human to leave, then tap the couch or use the Pounce button. The camera follows Kaspi onto the squishy cushion and the plush toy bounces. If you jump early, the human waves Kaspi off and the whippet backs away. No movement stick or camera dragging. The mug is the timing cue; snacks and other spaces are not in this playtest.
 
 - Play: https://jurecuhalev.github.io/still-warm/3d/
 - Original 2D game: https://jurecuhalev.github.io/still-warm/

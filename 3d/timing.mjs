@@ -17,3 +17,13 @@ export function jumpPose(t) {
   const p = Math.min(1, Math.max(0, t));
   return { travel: 1 - (1 - p) ** 2, lift: Math.sin(Math.PI * p) };
 }
+
+export function shooPose(t) {
+  const p=Math.min(1,Math.max(0,t));
+  const ease=x=>x*x*(3-2*x);
+  const on=p<.43, step=on?p/.43:(p-.43)/.57;
+  const travel=on?ease(step):1-ease(step);
+  const lift=Math.sin(step*Math.PI)*(on?.86:.43);
+  const wave=Math.max(0,1-Math.abs(p-.49)/.29);
+  return {travel,lift,shoo:wave};
+}

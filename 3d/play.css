@@ -70,3 +70,16 @@ footer { border-top: 1px solid var(--edge); padding-top: .62rem; color: var(--so
   [data-phase="cue"] .comic--cue { animation: none; }
   [data-phase="won"] .comic--landing { display: none; }
 }
+
+.comic--shoo { left: 36%; top: 20%; transform: rotate(6deg); }
+[data-phase="early"] .comic--shoo { display: block; animation: shoo .72s .15s ease-out both; }
+[data-phase="early"] .reaction { animation: sideeye .18s .70s ease-out both; }
+@keyframes shoo {
+  0% { opacity: 0; transform: scale(.65) rotate(-5deg); }
+  24%, 82% { opacity: 1; transform: scale(1) rotate(6deg); }
+  100% { opacity: 0; transform: translateY(-7px) rotate(9deg); }
+}
+@keyframes sideeye { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-phase="early"] .comic--shoo, [data-phase="early"] .reaction { animation: none; }
+}

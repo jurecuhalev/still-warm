@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { roundAt, phaseAt, warmthAt, jumpPose } from './timing.mjs';
+import { roundAt, phaseAt, warmthAt, jumpPose, shooPose } from './timing.mjs';
 
 test('cushion stays occupied at the mug cue and until opening',()=>{
   const r=roundAt(100,()=>.5);
@@ -22,4 +22,13 @@ test('jump camera travels forward, arcs up, and settles',()=>{
   assert.equal(jumpPose(.5).lift,1);
   assert.equal(jumpPose(1).travel,1);
   assert.ok(jumpPose(1).lift<.000001);
+});
+
+test('a shoo takes Kaspi to the seat edge and then back to the floor',()=>{
+  assert.equal(shooPose(0).travel,0);
+  assert.equal(shooPose(.43).travel,1);
+  assert.ok(shooPose(.49).shoo>.9);
+  assert.ok(shooPose(.74).travel<.6);
+  assert.equal(shooPose(1).travel,0);
+  assert.equal(shooPose(1).shoo,0);
 });

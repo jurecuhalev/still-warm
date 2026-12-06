@@ -1,5 +1,5 @@
-import { roundAt, phaseAt, warmthAt, jumpPose } from './timing.mjs';
-import { createRoom } from './room.mjs?v=4';
+import { roundAt, phaseAt, warmthAt, jumpPose, shooPose } from './timing.mjs?v=5';
+import { createRoom } from './room.mjs?v=5';
 
 const get = id => document.getElementById(id);
 const root = get('play');
@@ -11,12 +11,12 @@ const storageKey = 'still-warm-3d-best-v1';
 const startPose = { travel: 0, lift: 0 };
 const endPose = { travel: 1, lift: 0 };
 const messages = {
-  idle: ['The warm spot awaits.', 'Wait for the human to leave, then tap the couch to send Kaspi flying.', 'Begin heist', 'KASPI CAM'],
-  waiting: ['Absolutely no hurry.', 'The human’s still sitting. Keep one eye on the mug.', 'Pounce', 'OCCUPIED'],
+  idle: ['Definitely asleep.', 'One eye on the couch. Wait for the human to leave, then pounce.', 'Begin heist', 'KASPI CAM'],
+  waiting: ['Nothing to see here.', 'Kaspi’s pretending to nap. Watch for the mug.', 'Pounce', 'OCCUPIED'],
   cue: ['Clink.', 'The mug’s down. Wait until the human moves.', 'Pounce', 'EARS UP'],
   open: ['Go, Kaspi!', 'Tap the warm cushion now.', 'Pounce now', 'SPOT OPEN'],
   won: ['Still warm.', '', 'Again?', 'CUSHION CLAIMED'],
-  early: ['Oh. Hello.', 'Kaspi was obviously just stretching.', 'Try again', 'BUSTED'],
+  early: ['Oh. Hello.', 'Too soon. The human shoos Kaspi off the cushion.', 'Try again', 'BUSTED'],
   late: ['Out-sat.', 'The human sat back down. Kaspi is taking this personally.', 'Try again', 'RECLAIMED'],
   unsupported: ['This room needs WebGL 2.', 'Try reloading, or play the original 2D game above.', 'Begin heist', 'KASPI CAM'],
 };
@@ -77,7 +77,18 @@ function reportEnd(next, now, score=0) {
     }
   } else {
     display(next);
-    room.setState(next,null,startPose,now);
+    if(next==='early'&&!motion.matches) {
+      jumpAt=now;
+      function retreat() {
+        const t=performance.now(), p=Math.min(1,(t-jumpAt)/935);
+        room.setState(next,null,shooPose(p),t);
+        if(p<1) frame=requestAnimationFrame(retreat);
+        else jumpAt=null;
+      }
+      retreat();
+    } else {
+      room.setState(next,null,startPose,now);
+    }
   }
 }
 function tick() {

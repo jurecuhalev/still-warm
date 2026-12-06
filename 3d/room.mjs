@@ -1,4 +1,4 @@
-import { createKaspi } from './kaspi.mjs';
+import { createKaspi } from './kaspi.mjs?v=5';
 
 export function createRoom(T, canvas, reduceMotion) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'low-power' });
@@ -224,13 +224,17 @@ export function createRoom(T, canvas, reduceMotion) {
       camera.fov=Math.max(48,T.MathUtils.radToDeg(fit)*2);
       camera.updateProjectionMatrix();
     }
-    camera.position.lerpVectors(floorView,seatView,pose.travel);
+    const sentBack=phase==='early';
+    const follow=pose.travel*(sentBack?.25:1);
+    const shoo=pose.shoo||0;
+    camera.position.lerpVectors(floorView,seatView,follow);
     camera.position.y+=pose.lift*.125;
     const p=pose.progress??(phase==='won'?1:0);
-    aim.lerpVectors(floorAim,seatAim,pose.travel);
+    aim.lerpVectors(floorAim,seatAim,follow);
     camera.lookAt(aim);
     dog.position.lerpVectors(start,cushionTop,pose.travel);
     dog.position.y+=pose.lift*.59;
+    if(sentBack) dog.position.x+=pose.travel*.43;
     const turn=T.MathUtils.smoothstep(p,.68,1);
     dog.rotation.y=.36+turn*1.93;
     dogShadow.position.x=dog.position.x;
@@ -256,22 +260,28 @@ export function createRoom(T, canvas, reduceMotion) {
     human.rotation.y=vacancy?shift*1.44:0;
     seated.visible=!vacancy; standing.visible=vacancy;
     body.position.y=vacancy ? .17+Math.sin(shift*Math.PI*4)*.06 : cue*.06;
-    body.rotation.x=winding?cue*.25:vacancy?.20*Math.sin(shift*Math.PI):0;
+    body.rotation.x=winding?cue*.25:vacancy?.20*Math.sin(shift*Math.PI):shoo*.21;
     body.rotation.z=winding ? .13*cue : vacancy ? -.13*Math.sin(shift*Math.PI) : 0;
-    head.rotation.y=winding ? -.35*cue : vacancy ? -.22*Math.sin(shift*Math.PI) : 0;
+    head.rotation.y=winding ? -.35*cue : vacancy ? -.22*Math.sin(shift*Math.PI) : -shoo*.33;
     const blink=!reduceMotion&&phase==='waiting'&&round&&((now-round.cueAt+5000)%1770)<105;
     for(const eye of eyes) eye.scale.y=blink?.004:.026;
     for(let i=0;i<2;i++) {
       const side=i*2-1;
-      armGroups[i].rotation.x=vacancy?side*Math.sin(shift*Math.PI*4)*.42:winding?cue*(i?.18:.61):0;
+      armGroups[i].rotation.x=vacancy?side*Math.sin(shift*Math.PI*4)*.42:winding?cue*(i?.18:.61):i?-shoo*.88:0;
+      armGroups[i].rotation.z=i?shoo*(.89+Math.sin(now/42)*.21):0;
       stride[i].rotation.x=side*Math.sin(shift*Math.PI*4)*.55;
     }
     const landing=!reduceMotion&&phase==='won'&&p>.60&&p<1;
     const burst=T.MathUtils.clamp((p-.60)/.4,0,1);
     const thump=landing?Math.sin(burst*Math.PI):0;
+    const waking=phase==='open'&&round;
+    const wake=waking ? (reduceMotion?1:T.MathUtils.smoothstep((now-round.openAt)/335,0,1)) : 0;
+    const nap=phase==='idle'||phase==='waiting'?1:winding?1-cue*.25:waking?1-wake:
+      phase==='late'?.94:sentBack?Math.max(0,(1-pose.travel*2)*(1-pose.lift)) : 0;
     poseKaspi({
-      crouch:cue*.86+thump*.40, jump:pose.lift, stretch:pose.lift,
-      rest:turn*.88, tilt:phase==='early'?.78:phase==='late'?-.55:turn*.64,
+      nap, alert:winding?.45+cue*.55:phase==='waiting'?.28:phase==='idle'?.20:0,
+      crouch:wake*.33+thump*.40, jump:pose.lift, stretch:pose.lift,
+      rest:turn*.88, tilt:sentBack?.78*(1-pose.travel):phase==='late'?-.55:turn*.64,
       tick:reduceMotion?0:now/1000,
     });
     cushion.scale.y=1-thump*.16;
