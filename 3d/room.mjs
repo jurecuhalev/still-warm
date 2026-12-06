@@ -1,4 +1,4 @@
-import { createKaspi } from './kaspi.mjs?v=6';
+import { createKaspi } from './kaspi.mjs?v=7';
 
 export function createRoom(T, canvas, reduceMotion) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'low-power' });
@@ -33,7 +33,7 @@ export function createRoom(T, canvas, reduceMotion) {
     tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex;
   }
   const fabric=weave();
-  const clothColors=new Set([0x8db7bd,0x7daab4,0x7ca3ae,0x739da6,0xd18d75,0xb87663,0xe9aa76,0xd4aa70,0xb5aca6,0xead6b2,0xdbad7e]);
+  const clothColors=new Set([0x8db7bd,0x7daab4,0x7ca3ae,0x739da6,0xd18d75,0xb87663,0xe9aa76,0xd4aa70,0xb5aca6,0xead6b2,0xdbad7e,0x9ca577,0xa9b287,0x9ba477,0xaab186]);
   const materials = new Map();
   function mat(color) {
     if (!materials.has(color)) materials.set(color, new T.MeshStandardMaterial({ color, roughness:.90,map:clothColors.has(color)?fabric:null }));
@@ -195,9 +195,51 @@ export function createRoom(T, canvas, reduceMotion) {
   for(const x of [-.22,.22]) for(const z of [-.16,.16]) box(table,0x7b5344,[.065,.51,.06],[x,.26,z]);
   column(table,0xc99262,[.41,.08,.34],[0,.54,0]);
   const mug=group(table,.045,.58,-.03);
-  column(mug,0xedc178,[.085,.129,.085],[0,.065,0]);
-  column(mug,0x775444,[.067,.006,.067],[0,.131,0]);
-  const handle = new T.Mesh(new T.TorusGeometry(.049,.012,6,12),mat(0xedc178)); handle.position.set(.085,.074,0); mug.add(handle);
+  column(mug,0xa95d4d,[.135,.015,.135],[0,.009,0]);
+  shape(new T.CylinderGeometry(.105,.078,.147,24),mug,0xedc178,[1,1,1],[0,.087,0]);
+  column(mug,0x775444,[.084,.005,.084],[0,.163,0]);
+  const foam=group(mug,0,.167,0);
+  for(const [x,z,r] of [[-.026,.006,.032],[.002,.021,.027],[.038,.014,.017],[.005,-.023,.022]]) {
+    ball(foam,0xf1dfbc,[r*.9,.008,r],[x,0,z]);
+  }
+  const rim=new T.Mesh(new T.TorusGeometry(.100,.009,7,24),mat(0xffdf9a));rim.rotation.x=-Math.PI/2;rim.position.y=.158;mug.add(rim);
+  const handle=new T.Mesh(new T.TorusGeometry(.066,.015,8,16),mat(0xedc178));handle.position.set(.10,.091,0);mug.add(handle);
+
+  const snackTable=group(scene,1.58,0,-.16);
+  contact(1.58,-.16,.47,.42,.20);
+  column(snackTable,0x816956,[.28,.065,.28],[0,.051,0]);
+  column(snackTable,0x917463,[.085,.44,.085],[0,.25,0]);
+  column(snackTable,0xb18a70,[.383,.078,.383],[0,.453,0]);
+  const plate=group(snackTable,.011,.50,.032);
+  const glazed = new T.MeshStandardMaterial({color:0x83a5aa,roughness:.43});
+  const basePlate=new T.Mesh(new T.LatheGeometry([
+    new T.Vector2(.03,.0),new T.Vector2(.18,.0),new T.Vector2(.239,.039),
+    new T.Vector2(.242,.057),new T.Vector2(.226,.057),new T.Vector2(.168,.027),new T.Vector2(.0,.027),
+  ],24),glazed);
+  plate.add(basePlate);
+  const biscuit=group(plate,.018,.064,.015);
+  const crumb=0xcf9259, baked=0x9f653e, biscuitShape=new T.Shape();
+  biscuitShape.moveTo(-.11,-.03);
+  biscuitShape.bezierCurveTo(-.183,-.10,-.225,.012,-.160,.035);
+  biscuitShape.bezierCurveTo(-.194,.127,-.093,.138,-.077,.042);
+  biscuitShape.lineTo(.091,.042);
+  biscuitShape.bezierCurveTo(.12,.133,.206,.093,.173,.027);
+  biscuitShape.bezierCurveTo(.234,-.048,.153,-.115,.102,-.036);
+  biscuitShape.closePath();
+  const bisGeo=new T.ExtrudeGeometry(biscuitShape,{depth:.025,bevelEnabled:true,bevelThickness:.012,bevelSize:.014,bevelSegments:2,curveSegments:5});
+  const bis=new T.Mesh(bisGeo,[mat(crumb),mat(baked)]);bis.rotation.x=-Math.PI/2;biscuit.add(bis);
+  for(const x of [-.095,-.038,.02,.08]) {
+    ball(biscuit,0xa2734c,[.009,.003,.009],[x,.039,0]);
+  }
+  const mugHalo=new T.Mesh(new T.RingGeometry(.179,.198,28),new T.MeshBasicMaterial({color:0xffe6a1,transparent:true,opacity:.88,side:T.DoubleSide}));
+  mugHalo.rotation.x=-Math.PI/2;mugHalo.position.set(.045,.596,-.03);table.add(mugHalo);
+  const biscuitHalo=mugHalo.clone();biscuitHalo.scale.setScalar(1.36);biscuitHalo.position.set(.011,.565,.032);snackTable.add(biscuitHalo);
+  const propGlow=new T.Group();
+  for(let i=0;i<3;i++) {
+    const fleck=new T.Mesh(new T.OctahedronGeometry(.021+i*.007),new T.MeshBasicMaterial({color:0xffe2a0}));
+    fleck.position.set(-.1+i*.11,.08+i*.035,Math.sin(i)*.08);propGlow.add(fleck);
+  }
+  scene.add(propGlow);
 
   const plant=group(scene,-2.59,0,-2.34);
   shape(new T.CylinderGeometry(.24,.17,.31,18),plant,0xb5765e,[1,1,1],[0,.155,0]);
@@ -242,13 +284,26 @@ export function createRoom(T, canvas, reduceMotion) {
 
   const human=group(scene,-.68,0,-1.41);
   const body=group(human,0,0,0);
+  rounded(body,0x626e83,.395,.285,.271,0,.685,-.034,.046);
   ball(body,0x9ca577,[.30,.317,.188],[0,.999,-.04]);
   rounded(body,0xaab186,.31,.095,.073,0,1.245,.089,.023);
   const head=group(body,0,1.48,-.01);
   ball(head,0xd1a07e,[.193,.213,.183],[0,0,0]);
   ball(head,0x654b45,[.201,.118,.185],[-.008,.105,-.027]);
   ball(head,0x72594d,[.11,.047,.155],[.073,.15,.014]).rotation.z=-.29;
-  for(const x of [-.18,.18]) ball(head,0xd39374,[.044,.064,.047],[x,-.018,.007]);
+  for(const x of [-.18,.18]) {
+    ball(head,0xd39374,[.044,.064,.047],[x,-.018,.007]);
+    ball(head,0xb67d70,[.021,.032,.014],[x*1.12,-.021,.030]);
+  }
+  for(const x of [-.073,.073]) {
+    const spectacles=new T.Mesh(new T.TorusGeometry(.055,.007,7,18),mat(0x624b49));
+    spectacles.scale.x=1.13;spectacles.position.set(x,.023,.174);head.add(spectacles);
+  }
+  box(head,0x624b49,[.053,.009,.009],[0,.031,.196]);
+  for(let i=0;i<8;i++) {
+    const lock=ball(head,i%2?0x715249:0x64473f,[.033,.057,.071],[-.128+i*.035,.155+Math.sin(i*.48)*.018,.058-i*.006]);
+    lock.rotation.z=-.42;
+  }
   ball(head,0xdaaa84,[.046,.043,.052],[0,-.024,.176]);
   box(head,0x5d4946,[.086,.008,.025],[0,-.101,.156]);
   const eyes=[];
@@ -277,9 +332,10 @@ export function createRoom(T, canvas, reduceMotion) {
     rounded(seated,0x586579,.179,.46,.184,x,.41,.42,.045);
     const leg=group(standing,x,.69,0);
     stride.push(leg);
-    rounded(leg,0x606d83,.201,.645,.205,0,-.296,0,.048);
+    rounded(leg,0x606d83,.201,.725,.205,0,-.270,0,.048);
     ball(seated,0x64504b,[.115,.056,.178],[x,.093,.494]);
     ball(leg,0x64504b,[.119,.061,.17],[0,-.60,.075]);
+    ball(leg,0xb38d70,[.113,.019,.168],[0,-.642,.075]);
   }
 
   const glow = new T.Mesh(new T.CircleGeometry(1,40),new T.MeshBasicMaterial({color:0xffcb70,transparent:true,opacity:.39,depthWrite:false}));
@@ -294,7 +350,10 @@ export function createRoom(T, canvas, reduceMotion) {
   const dust=Array.from({length:7},()=>{
     const spark=new T.Mesh(sparkShape,sparkMat); scene.add(spark); spark.visible=false; return spark;
   });
-  let phase='idle', round=null, pose={travel:0,lift:0};
+  let phase='idle',round=null,pose={travel:0,lift:0},stage=0,looted=false;
+  const mugTarget=new T.Vector3(-1.83,.034,-.25), biscuitTarget=new T.Vector3(1.38,.034,.15);
+  const tempts=[0xffd5a1,0xffdbb0,0xffbf94];
+  const intensities=[2.25,2.4,1.97];
   function render(now=performance.now()) {
     const r=canvas.getBoundingClientRect();
     const w=Math.max(1,Math.floor(r.width)), h=Math.max(1,Math.floor(r.height));
@@ -320,9 +379,16 @@ export function createRoom(T, canvas, reduceMotion) {
     camera.lookAt(aim);
     dog.position.lerpVectors(start,cushionTop,pose.travel);
     dog.position.y+=pose.lift*.59;
+    const detourProgress=pose.detour ? T.MathUtils.clamp(pose.detourT,0,1) : 0;
+    const detourReach=pose.detour ? T.MathUtils.smoothstep(detourProgress,0,.36)*(1-T.MathUtils.smoothstep(detourProgress,.69,1)) : 0;
+    if(pose.detour) {
+      const target=pose.detour==='mug'?mugTarget:biscuitTarget;
+      dog.position.lerp(target,detourReach);
+      dog.position.y+=detourReach*.13;
+    }
     if(sentBack) dog.position.x+=pose.travel*.43;
     const turn=T.MathUtils.smoothstep(p,.68,1);
-    dog.rotation.y=.36+turn*1.93;
+    dog.rotation.y=.36+turn*1.93+(pose.detour==='mug'?1.02:pose.detour==='biscuit'?-1.54:0)*detourReach;
     dogShadow.position.x=dog.position.x;
     dogShadow.position.z=dog.position.z;
     dogShadow.position.y=pose.travel>.81?.681:.044;
@@ -335,6 +401,18 @@ export function createRoom(T, canvas, reduceMotion) {
     const cue=winding ? T.MathUtils.smoothstep((now-round.cueAt)/(round.openAt-round.cueAt),0,1) : 0;
     mug.visible=phase!=='idle'&&phase!=='waiting';
     held.visible=!mug.visible;
+    foam.visible=stage===1&&!looted&&!(pose.detour==='mug'&&detourProgress>.60);
+    plate.visible=stage===2;
+    biscuit.visible=stage===2&&!looted&&!(pose.detour==='biscuit'&&detourProgress>.60);
+    const bonusOpen=phase==='open'&&!looted&&!pose.detour;
+    mugHalo.visible=bonusOpen&&stage===1;
+    biscuitHalo.visible=bonusOpen&&stage===2;
+    propGlow.visible=mugHalo.visible||biscuitHalo.visible;
+    if(propGlow.visible) {
+      if(stage===1) propGlow.position.set(-2.055,.775,-.50);
+      else propGlow.position.set(1.59,.61,-.127);
+      if(!reduceMotion) propGlow.position.y+=.04*Math.sin(now/135);
+    }
     glow.visible=phase==='open'; arcs.visible=phase==='open';
     if(glow.visible) glow.material.opacity=.29+(reduceMotion?0:(1+Math.sin(now/113))*.10);
     if(arcs.visible) arcs.position.y=.687+(reduceMotion?0:Math.sin(now/147)*.019);
@@ -357,8 +435,8 @@ export function createRoom(T, canvas, reduceMotion) {
       armGroups[i].rotation.z=i?shoo*(.89+Math.sin(now/42)*.21):0;
       stride[i].rotation.x=side*Math.sin(shift*Math.PI*4)*.55;
     }
-    const landing=!reduceMotion&&phase==='won'&&p>.60&&p<1;
-    const burst=T.MathUtils.clamp((p-.60)/.4,0,1);
+    const burst=pose.contact??1;
+    const landing=!reduceMotion&&phase==='won'&&burst<1;
     const thump=landing?Math.sin(burst*Math.PI):0;
     const waking=phase==='open'&&round;
     const wake=waking ? (reduceMotion?1:T.MathUtils.smoothstep((now-round.openAt)/335,0,1)) : 0;
@@ -366,9 +444,9 @@ export function createRoom(T, canvas, reduceMotion) {
       phase==='late'?.94:sentBack?Math.max(0,(1-pose.travel*2)*(1-pose.lift)) : 0;
     poseKaspi({
       nap:Math.max(nap,curl*.34), curl, alert:winding?.45+cue*.55:phase==='waiting'?.28:phase==='idle'?.20:0,
-      crouch:wake*.33+thump*.40, jump:pose.lift, stretch:pose.lift,
+      crouch:wake*.33+thump*.40, jump:pose.lift+detourReach*.28, stretch:pose.lift+detourReach*.17,
       rest:turn*.88, tilt:sentBack?.78*(1-pose.travel):phase==='late'?-.55:turn*.64,
-      tick:reduceMotion?0:now/1000,
+      tick:reduceMotion?0:now/1000, sniff:detourReach,
     });
     cushion.scale.y=1-thump*.16;
     toy.position.x=.08-curl*1.03;
@@ -392,10 +470,18 @@ export function createRoom(T, canvas, reduceMotion) {
     const rect=canvas.getBoundingClientRect();
     cursor.set((clientX-rect.left)/rect.width*2-1,-(clientY-rect.top)/rect.height*2+1);
     ray.setFromCamera(cursor,camera);
-    return ray.intersectObject(couch,true).length>0;
+    const hit=ray.intersectObject(couch,true)[0];
+    const what=phase==='open'&&!looted&&!pose.detour?(stage===1?mug:stage===2?plate:null):null;
+    const side=what&&ray.intersectObject(what,true)[0];
+    if(side&&(!hit||side.distance<hit.distance)) return 'bonus';
+    return hit?'couch':null;
+  }
+  function setStage(index,claimed) {
+    stage=index;looted=claimed;
+    sun.color.setHex(tempts[index]);sun.intensity=intensities[index];
   }
   const observer = new ResizeObserver(()=>render());
   observer.observe(canvas);
   render();
-  return { setState, pick };
+  return { setState, setStage, pick };
 }

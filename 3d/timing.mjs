@@ -37,5 +37,5 @@ export function cuddlePose(value) {
   }
   const progress=1;
   const x=Math.max(0,Math.min(1,(t-.52)/.48));
-  return {travel:1,lift:0,progress,curl:x*x*(3-2*x)};
+  return {travel:1,lift:0,progress,curl:x*x*(3-2*x),contact:Math.min(1,(t-takeoff)/.17)};
 }

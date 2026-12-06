@@ -7,7 +7,7 @@
   <meta name="description" content="Watch Kaspi the whippet steal the warm spot in this tiny 3D couch heist.">
   <title>Still Warm 3D · Kaspi’s Couch Heist</title>
   <link rel="icon" type="image/svg+xml" href="../paw.svg">
-  <link rel="stylesheet" href="./play.css?v=6">
+  <link rel="stylesheet" href="./play.css?v=7">
 </head>
 <body>
   <main id="play" data-phase="loading">
@@ -18,6 +18,14 @@
     <div class="mast">
       <p class="eyebrow">KASPI’S COUCH HEIST</p>
       <h1>Still <em>Warm</em></h1>
+    </div>
+    <div class="shift-board" aria-label="Heist progress">
+      <ol id="beats" class="beats">
+        <li aria-current="step"><span>01</span> Nap</li>
+        <li><span>02</span> Foam</li>
+        <li><span>03</span> Biscuit</li>
+      </ol>
+      <strong id="bank">0 pts</strong>
     </div>
     <section class="view" aria-label="Third-person view of Kaspi and the couch">
       <canvas id="room" aria-hidden="true"></canvas>
@@ -35,12 +43,15 @@
       <p id="detail">Kaspi is getting into position.</p>
     </section>
     <div class="heat"><span>WARMTH</span><div class="meter" aria-hidden="true"><div id="fill"></div></div><b id="warmth">—</b></div>
-    <button id="action" disabled><span id="actionText">Begin heist</span><span aria-hidden="true">↗</span></button>
+    <div class="controls">
+      <button id="action" disabled><span id="actionText">Begin heist</span><span aria-hidden="true">↗</span></button>
+      <button id="bonus" hidden disabled type="button"><span id="bonusText"></span><span id="bonusValue" aria-hidden="true"></span></button>
+    </div>
     <div class="options">
-      <span id="record">Best warmth: —</span>
+      <span id="record">Best heist: —</span>
       <label><input id="gentle" type="checkbox"> Slow mode</label>
     </div>
-    <footer><span>THIRD PERSON · ONE TAP</span><a href="https://github.com/jurecuhalev/still-warm">Source ↗</a></footer>
+    <footer><span>THREE ROUNDS · TWO TEMPTATIONS</span><a href="https://github.com/jurecuhalev/still-warm">Source ↗</a></footer>
     <noscript><p>Turn on JavaScript to play. <a href="../">Back to the original game</a>.</p></noscript>
   </main>
   <script>
@@ -53,6 +64,6 @@
       document.getElementById('detail').textContent = 'Reload to retry, or use the original 2D game above.';
     }, 10000);
   </script>
-  <script type="module" src="./play.mjs?v=6"></script>
+  <script type="module" src="./play.mjs?v=7"></script>
 </body>
 </html>

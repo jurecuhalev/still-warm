@@ -84,7 +84,8 @@ export function createKaspi(T) {
     oval(eye,0x4c3b35,[.030,.024,.017],[0,0,-.006]);
     oval(eye,0x996c49,[.019,.018,.012],[side*.007,-.001,-.017]);
     oval(eye,0x2d2627,[.012,.016,.009],[side*.008,-.001,-.025]);
-    oval(eye,0xffe6c5,[.005,.006,.003],[side*.012,.006,-.031]);
+    oval(eye,0xffe6c5,[.006,.007,.003],[side*.011,.007,-.031]);
+    oval(eye,0x89715c,[.006,.003,.003],[side*-.009,-.010,-.026]);
     lids.push(eye);
     for(let i=0;i<3;i++)oval(head,0x877970,[.005,.003,.006],[side*(.051+i%2*.003),-.049+i*.011,-.170-i*.010]);
   }
@@ -150,7 +151,7 @@ export function createKaspi(T) {
     bodyVertices.needsUpdate=true;
     // The faceted shader derives its normals from the deformed triangles.
   }
-  function animate({nap=0,alert=0,crouch=0,jump=0,stretch=0,rest=0,tilt=0,tick=0,curl=0}) {
+  function animate({nap=0,alert=0,crouch=0,jump=0,stretch=0,rest=0,tilt=0,tick=0,curl=0,sniff=0}) {
     curlBody(curl);
     const breath=Math.sin(tick*3.7)*nap*.008;
     const drop=.263*nap+.115*crouch+.149*rest;
@@ -161,7 +162,7 @@ export function createKaspi(T) {
     collar.rotation.y=(-.348+.04)*curl/.296;
     curve(tag.position,.037,.583-curl*.053,-.440,curl);
     neck.rotation.y=(-.306+.04)*curl/.296;
-    neck.rotation.x=crouch*.24+rest*.31+nap*(-.90+alert*.54)-curl*.88+Math.sin(tick*2.6)*.021;
+    neck.rotation.x=crouch*.24+rest*.31+nap*(-.90+alert*.54)-curl*.88+sniff*.28+Math.sin(tick*2.6)*.021;
     head.rotation.x=nap*.30+curl*.23;
     head.rotation.y=tilt*.69+nap*.12-curl*.35;
     head.rotation.z=tilt*.15-nap*.09;

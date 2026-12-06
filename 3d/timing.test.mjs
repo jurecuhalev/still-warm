@@ -36,7 +36,15 @@ test('a shoo takes Kaspi to the seat edge and then back to the floor',()=>{
 test('the cuddle starts on the cushion after the leap and finishes curled',()=>{
   assert.equal(cuddlePose(.4).curl,0);
   assert.ok(cuddlePose(.25).lift>0);
-  assert.deepEqual(cuddlePose(.48),{travel:1,lift:0,progress:1,curl:0});
+  assert.equal(cuddlePose(.48).travel,1);
+  assert.equal(cuddlePose(.48).curl,0);
   assert.ok(cuddlePose(.78).curl>.5);
-  assert.deepEqual(cuddlePose(1),{travel:1,lift:0,progress:1,curl:1});
+  assert.deepEqual(cuddlePose(1),{travel:1,lift:0,progress:1,curl:1,contact:1});
+});
+
+test('the cushion impact starts at seat contact, not during the jump',()=>{
+  assert.equal(cuddlePose(.35).contact,undefined);
+  assert.equal(cuddlePose(.47).travel,1);
+  assert.equal(cuddlePose(.47).contact,0);
+  assert.ok(cuddlePose(.56).contact>.5);
 });
