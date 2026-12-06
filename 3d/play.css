@@ -130,6 +130,6 @@ footer { border-top: 1px solid var(--edge); padding-top: .62rem; color: var(--so
 }
 /* The landing beat starts when the paws hit, not when Kaspi launches. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-phase="won"] .comic--landing { animation-delay: .723s; }
+  [data-phase="won"] .comic--landing { animation-delay: .624s; }
   [data-phase="won"] .snores { animation-delay: 1.49s; }
 }

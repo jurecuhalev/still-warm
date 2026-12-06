@@ -1,7 +1,7 @@
-import { createKaspi, makeBiscuit } from './kaspi.mjs?v=11';
-import { scamperPose, biscuitPose, fakeNapPose, coffeePose } from './timing.mjs?v=11';
+import { createKaspi, makeBiscuit } from './kaspi.mjs?v=12';
+import { scamperPose, biscuitPose, fakeNapPose, coffeePose } from './timing.mjs?v=12';
 
-import { withinSnackTarget } from './targets.mjs?v=11';
+import { withinSnackTarget } from './targets.mjs?v=12';
 
 export function createRoom(T, canvas, reduceMotion) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'low-power' });
@@ -217,7 +217,7 @@ export function createRoom(T, canvas, reduceMotion) {
   for(const x of [-.22,.22]) for(const z of [-.16,.16]) box(table,0x7b5344,[.065,.51,.06],[x,.26,z]);
   column(table,0xc99262,[.41,.08,.34],[0,.54,0]);
   const mug=group(table,.045,.58,-.03);
-  column(mug,0xa95d4d,[.135,.015,.135],[0,.009,0]);
+  column(mug,0xa95d4d,[.167,.015,.167],[0,.009,0]);
   shape(new T.CylinderGeometry(.105,.078,.147,24),mug,0xedc178,[1,1,1],[0,.087,0]);
   column(mug,0x775444,[.084,.005,.084],[0,.163,0]);
   const foam=group(mug,0,.167,0);
@@ -274,7 +274,7 @@ export function createRoom(T, canvas, reduceMotion) {
   const biscuit=makeBiscuit(T);
   biscuit.position.set(.018,.056,.015);plate.add(biscuit);
   const mugHalo=new T.Mesh(new T.RingGeometry(.179,.198,28),new T.MeshBasicMaterial({color:0xffe6a1,transparent:true,opacity:.88,side:T.DoubleSide}));
-  mugHalo.rotation.x=-Math.PI/2;mugHalo.position.set(.045,.596,-.03);table.add(mugHalo);
+  mugHalo.rotation.x=-Math.PI/2;mugHalo.scale.setScalar(1.40);mugHalo.position.set(.045,.596,-.03);table.add(mugHalo);
   const biscuitHalo=mugHalo.clone();biscuitHalo.scale.setScalar(1.72);biscuitHalo.position.set(.011,.565,.032);snackTable.add(biscuitHalo);
   const propGlow=new T.Group();
   for(let i=0;i<3;i++) {
@@ -397,10 +397,15 @@ export function createRoom(T, canvas, reduceMotion) {
   const dust=Array.from({length:7},()=>{
     const spark=new T.Mesh(sparkShape,sparkMat); scene.add(spark); spark.visible=false; return spark;
   });
+  const rugDustMat=sparkMat.clone();
+  const rugDust=Array.from({length:5},()=>{
+    const speck=new T.Mesh(sparkShape,rugDustMat);
+    speck.visible=false;scene.add(speck);return speck;
+  });
   let observedRound=null, napStarted=0;
   let phase='idle',round=null,pose={travel:0,lift:0},stage=0,looted=false;
   const mugTarget=new T.Vector3(-1.64,.034,-.22), biscuitTarget=new T.Vector3(1.28,.034,.34);
-  const plateScreen=new T.Vector3(), detourAim=new T.Vector3(), detourEye=new T.Vector3();
+  const bonusScreen=new T.Vector3(), detourAim=new T.Vector3(), detourEye=new T.Vector3();
   const tempts=[0xffd5a1,0xffdbb0,0xffbf94];
   const intensities=[2.25,2.4,1.97];
   function render(now=performance.now()) {
@@ -422,7 +427,7 @@ export function createRoom(T, canvas, reduceMotion) {
     camera.position.lerpVectors(floorView,seatView,follow);
     camera.position.y+=pose.lift*.125;
     // Swing outward very slightly so the long whippet silhouette reads in flight.
-    camera.position.x-=pose.lift*.48;
+    camera.position.x-=pose.lift*.53;
     camera.position.y-=pose.impact ? pose.impact*.043 : 0;
     const p=pose.progress??(phase==='won'?1:0);
     const curl=pose.curl||0;
@@ -516,8 +521,9 @@ export function createRoom(T, canvas, reduceMotion) {
     glow.visible=phase==='open'; arcs.visible=phase==='open';
     if(glow.visible) glow.material.opacity=.29+(reduceMotion?0:(1+Math.sin(now/113))*.10);
     if(arcs.visible) arcs.position.y=.687+(reduceMotion?0:Math.sin(now/147)*.019);
-    cushion.material.emissive.setHex(phase==='open'?0x815a21:0);
-    cushion.material.emissiveIntensity=.33;
+    const seatLit=phase==='open'||phase==='won'&&pose.travel<1;
+    cushion.material.emissive.setHex(seatLit?0x815a21:0);
+    cushion.material.emissiveIntensity=phase==='won'?Math.max(0,.33*(1-(pose.contact??0))):.33;
     const returnWalk=pose.returning||0;
     const walking=(vacancy&&shift<1)||returnWalk>.025;
     const stepWalk=returnWalk?1-returnWalk:shift;
@@ -574,6 +580,16 @@ export function createRoom(T, canvas, reduceMotion) {
       particle.position.set(-.63+Math.cos(a)*(.34+burst*.32),.71+thump*(.14+i%3*.045),-1.65+Math.sin(a)*(.24+burst*.3));
       particle.rotation.y=a+burst*2;
     }
+    const liftOff=pose.takeoffDust??1;
+    rugDustMat.opacity=.82*(1-liftOff);
+    for(let i=0;i<rugDust.length;i++) {
+      const mote=rugDust[i], s=(i-2)*.085;
+      mote.visible=!reduceMotion&&phase==='won'&&liftOff>0&&liftOff<1;
+      mote.position.set(start.x+.11+s*(.7+liftOff),.049+Math.sin(liftOff*Math.PI)*(.06+i%3*.033),
+        start.z+.24+liftOff*(.20+Math.abs(s)*.55));
+      mote.rotation.set(i, liftOff*4+i, liftOff*2);
+      mote.scale.setScalar(.52+i%2*.20);
+    }
     const pop=T.MathUtils.clamp((detourProgress-.43)/.38,0,1);
     for(let i=0;i<crumbs.length;i++) {
       const piece=crumbs[i], angle=i*2.39;
@@ -593,20 +609,20 @@ export function createRoom(T, canvas, reduceMotion) {
   function setState(next,stateRound,viewPose,now) { phase=next;round=stateRound;pose=viewPose;render(now); }
   function pick(clientX,clientY) {
     const rect=canvas.getBoundingClientRect();
-    cursor.set((clientX-rect.left)/rect.width*2-1,-(clientY-rect.top)/rect.height*2+1);
+    const x=clientX-rect.left,y=clientY-rect.top;
+    if(rect.width<=0||rect.height<=0||x<0||y<0||x>rect.width||y>rect.height) return null;
+    cursor.set(x/rect.width*2-1,1-y/rect.height*2);
     ray.setFromCamera(cursor,camera);
     const hit=ray.intersectObject(couch,true)[0];
     const what=phase==='open'&&!looted&&!pose.detour?(stage===1?mug:stage===2?plate:null):null;
     const side=what&&ray.intersectObject(what,true)[0];
     if(side&&(!hit||side.distance<hit.distance)) return 'bonus';
-    if(what===plate) {
-      plate.getWorldPosition(plateScreen).project(camera);
-      // The saucer is tiny on phones. Include a generous halo, without
-      // stealing accurate taps on the couch or accepting off-canvas taps.
-      const x=clientX-rect.left,y=clientY-rect.top;
-      if(!hit&&x>=0&&x<=rect.width&&y>=0&&y<=rect.height&&withinSnackTarget(
-        x,y,(plateScreen.x+1)*rect.width/2,(1-plateScreen.y)*rect.height/2,rect.width,rect.height,
-      )) return 'bonus';
+    if(what&&!hit) {
+      // Forgive taps around the active drink or snack, without stealing actual couch taps.
+      bonusScreen.set(0,what===mug?.075:.024,0);
+      what.localToWorld(bonusScreen).project(camera);
+      if(withinSnackTarget(x,y,(bonusScreen.x+1)*rect.width/2,(1-bonusScreen.y)*rect.height/2,
+          rect.width,rect.height,what===mug?'mug':'biscuit')) return 'bonus';
     }
     return hit?'couch':null;
   }

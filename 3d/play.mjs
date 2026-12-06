@@ -1,6 +1,6 @@
-import { phaseAt, warmthAt, cuddlePose, shooPose, seatReturnPose } from './timing.mjs?v=11';
-import { stages, maxScore, heistRound, beginDetour, detourState, scoredRound, tally } from './heist.mjs?v=11';
-import { createRoom } from './room.mjs?v=11';
+import { phaseAt, warmthAt, cuddlePose, shooPose, seatReturnPose } from './timing.mjs?v=12';
+import { stages, maxScore, heistRound, beginDetour, detourState, scoredRound, tally } from './heist.mjs?v=12';
+import { createRoom } from './room.mjs?v=12';
 
 const get=id=>document.getElementById(id);
 const root=get('play'), canvas=get('room'), action=get('action'), slow=get('gentle'), bonus=get('bonus');
@@ -57,7 +57,7 @@ function updateControls() {
   if(round&&phase==='open') {
     get('actionText').textContent=detour?'Kaspi is busy…':'Pounce now';
     get('detail').textContent=detour?'The cushion is still cooling.':claimed?'Loot secured. Now steal the warm spot.':
-      what?'Take the seat now, or grab the bonus and risk the delay.':'Tap the warm cushion now.';
+      what?'Tap the cushion, or try the '+(what.kind==='mug'?'mug':'biscuit plate')+' first.':'Tap the warm cushion now.';
   }
 }
 function heat(n) {

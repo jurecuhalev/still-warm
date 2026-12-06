@@ -261,7 +261,7 @@ export function createKaspi(T) {
     }
     for(const l of legs) {
       const {front,side}=l, z=front?-.296:.306;
-      const spread=side*(.097+rest*.035+stretch*.024+nap*(front?.016:.068));
+      const spread=side*(.097+rest*.035+stretch*.024+nap*(front?.016:.068)+absorb*(front?.037:.013));
       const stride=step*Math.PI*2+(side===(front?1:-1)?0:Math.PI);
       const swing=Math.sin(stride)*gait*.148;
       const pawLift=Math.max(0,Math.cos(stride))*gait*.088;
@@ -278,7 +278,7 @@ export function createKaspi(T) {
         } else {
           b.z+=kick*.12-tuck*.080;b.y+=tuck*.12;
           c.z+=kick*.31-tuck*.21;c.y+=tuck*.24;
-          b.z-=load*.09;b.y-=load*.048;
+          b.z-=load*.12;b.y-=load*.071;
         }
       }
       if(front&&side===1) {

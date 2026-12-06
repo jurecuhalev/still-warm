@@ -50,7 +50,7 @@ test('the cuddle starts on the cushion after the leap and finishes curled',()=>{
 test('the cushion impact starts at seat contact, not during the jump',()=>{
   assert.equal(cuddlePose(.35).contact,undefined);
   assert.equal(cuddlePose(.49).travel,1);
-  assert.equal(cuddlePose(.425).contact,0);
+  assert.equal(cuddlePose(.367).contact,0);
   assert.ok(cuddlePose(.56).contact>.5);
 });
 
@@ -102,7 +102,8 @@ test('pounce compresses on the rug, extends in the air, and brakes on the cushio
   assert.equal(load.lift,0);
   assert.equal(load.leap.load,1);
   assert.ok(pouncePose(.14).leap.kick>.85);
-  assert.ok(pouncePose(.25).lift>.9);
+  assert.ok(pouncePose(.225).lift>.79);
+  assert.ok(pouncePose(.18).takeoffDust>0);
   assert.ok(pouncePose(.35).leap.pitch<0);
   assert.equal(pouncePose(front).contact,0);
   assert.ok(pouncePose(front).travel<1);

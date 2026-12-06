@@ -1,4 +1,4 @@
-import { phaseAt, warmthAt } from './timing.mjs?v=11';
+import { phaseAt, warmthAt } from './timing.mjs?v=12';
 
 export const stages=Object.freeze([
   Object.freeze({name:'The fake nap',wait:1750,jitter:2400,window:3300,bonus:null}),

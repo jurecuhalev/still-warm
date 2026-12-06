@@ -31,7 +31,7 @@ export function shooPose(t) {
 const unit=x=>Math.max(0,Math.min(1,x));
 const smooth01=x=>{const p=unit(x);return p*p*(3-2*p);};
 
-export const pounceBeats=Object.freeze({launch:.081, front:.425, rear:.49, settle:.63});
+export const pounceBeats=Object.freeze({launch:.064, front:.367, rear:.435, settle:.58});
 
 export function pouncePose(t) {
   const {launch,front,rear,settle}=pounceBeats;
@@ -43,9 +43,9 @@ export function pouncePose(t) {
   if(t<front) {
     const x=unit((t-launch)/(front-launch));
     const arc=4*x*(1-x);
-    const travel=.935*(x+.085*Math.sin(Math.PI*x));
+    const travel=.935*(x+.11*Math.sin(Math.PI*x));
     const reach=smooth01(x/.33)*(1-.55*smooth01((x-.80)/.20));
-    return {travel,lift:arc*.92,follow:smooth01(travel),leap:{
+    return {travel,lift:arc*.81,follow:smooth01(travel*.89),takeoffDust:unit(x*2.7),leap:{
       pitch:(.55-x)*Math.sin(Math.PI*x)*1.80-.16*smooth01((x-.68)/.32),
       kick:smooth01(x/.13)*(1-smooth01((x-.22)/.43)),
       tuck:smooth01((x-.20)/.34)*(1-smooth01((x-.86)/.20))+.40*smooth01((x-.74)/.26),
@@ -55,7 +55,7 @@ export function pouncePose(t) {
   const brake=smooth01((t-front)/(rear-front));
   const contact=unit((t-front)/(settle-front));
   const impact=.64*Math.sin(contact*Math.PI)**1.25+.36*Math.sin(brake*Math.PI);
-  return {travel:.935+.065*brake,lift:0,follow:smooth01(.935+.065*brake),contact,impact,leap:{
+  return {travel:.935+.065*brake,lift:0,follow:smooth01(.935*.89)+(1-smooth01(.935*.89))*smooth01(contact),contact,impact,leap:{
     pitch:-.16*(1-brake),reach:.45*(1-brake),tuck:.4*(1-brake),absorb:impact,
   }};
 }

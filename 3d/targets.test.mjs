@@ -23,3 +23,11 @@ test('biscuit snatch plants, takes the biscuit, then bounds home',()=>{
   assert.equal(biscuitPose(1).turn,1);
   assert.equal(biscuitPose(1).hop,0);
 });
+
+test('the mug accepts a fingertip outside the rim and rejects off-canvas taps',()=>{
+  const hit=(x,y)=>withinSnackTarget(x,y,78,158,350,298,'mug');
+  assert(hit(33,171));
+  assert(hit(78,201));
+  assert(!hit(144,163));
+  assert(!withinSnackTarget(-1,40,18,40,350,298,'mug'));
+});
