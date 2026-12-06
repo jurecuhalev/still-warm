@@ -1,6 +1,6 @@
-import { phaseAt, warmthAt, cuddlePose, shooPose, seatReturnPose } from './timing.mjs?v=10';
-import { stages, maxScore, heistRound, beginDetour, detourState, scoredRound, tally } from './heist.mjs?v=10';
-import { createRoom } from './room.mjs?v=10';
+import { phaseAt, warmthAt, cuddlePose, shooPose, seatReturnPose } from './timing.mjs?v=11';
+import { stages, maxScore, heistRound, beginDetour, detourState, scoredRound, tally } from './heist.mjs?v=11';
+import { createRoom } from './room.mjs?v=11';
 
 const get=id=>document.getElementById(id);
 const root=get('play'), canvas=get('room'), action=get('action'), slow=get('gentle'), bonus=get('bonus');

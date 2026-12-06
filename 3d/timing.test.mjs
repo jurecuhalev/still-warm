@@ -36,7 +36,7 @@ test('a shoo takes Kaspi to the seat edge and then back to the floor',()=>{
 test('the cuddle starts on the cushion after the leap and finishes curled',()=>{
   assert.equal(cuddlePose(.4).curl,0);
   assert.ok(cuddlePose(.25).lift>0);
-  assert.equal(cuddlePose(.48).travel,1);
+  assert.equal(cuddlePose(.49).travel,1);
   assert.equal(cuddlePose(.48).curl,0);
   assert.equal(cuddlePose(.74).curl,0);
   assert.ok(cuddlePose(.90).curl>.5);
@@ -49,8 +49,8 @@ test('the cuddle starts on the cushion after the leap and finishes curled',()=>{
 
 test('the cushion impact starts at seat contact, not during the jump',()=>{
   assert.equal(cuddlePose(.35).contact,undefined);
-  assert.equal(cuddlePose(.47).travel,1);
-  assert.equal(cuddlePose(.47).contact,0);
+  assert.equal(cuddlePose(.49).travel,1);
+  assert.equal(cuddlePose(.425).contact,0);
   assert.ok(cuddlePose(.56).contact>.5);
 });
 
@@ -93,4 +93,20 @@ test('coffee lap starts at the mug, then shakes on the retreat',async()=>{
   assert.equal(coffeePose(.53).gotLoot,true);
   assert.notEqual(coffeePose(.62).shake,0);
   assert.equal(coffeePose(.82).shake,0);
+});
+
+test('pounce compresses on the rug, extends in the air, and brakes on the cushion',async()=>{
+  const {pouncePose,pounceBeats:{launch,front,rear,settle}}=await import('./timing.mjs');
+  const load=pouncePose(launch/2);
+  assert.equal(load.travel,0);
+  assert.equal(load.lift,0);
+  assert.equal(load.leap.load,1);
+  assert.ok(pouncePose(.14).leap.kick>.85);
+  assert.ok(pouncePose(.25).lift>.9);
+  assert.ok(pouncePose(.35).leap.pitch<0);
+  assert.equal(pouncePose(front).contact,0);
+  assert.ok(pouncePose(front).travel<1);
+  assert.ok(pouncePose((front+rear)/2).impact>.5);
+  assert.equal(pouncePose(rear).travel,1);
+  assert.ok(pouncePose(settle).impact<1e-8);
 });

@@ -1,7 +1,7 @@
-import { createKaspi, makeBiscuit } from './kaspi.mjs?v=10';
-import { scamperPose, biscuitPose, fakeNapPose, coffeePose } from './timing.mjs?v=10';
+import { createKaspi, makeBiscuit } from './kaspi.mjs?v=11';
+import { scamperPose, biscuitPose, fakeNapPose, coffeePose } from './timing.mjs?v=11';
 
-import { withinSnackTarget } from './targets.mjs?v=10';
+import { withinSnackTarget } from './targets.mjs?v=11';
 
 export function createRoom(T, canvas, reduceMotion) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'low-power' });
@@ -417,10 +417,13 @@ export function createRoom(T, canvas, reduceMotion) {
     if(round&&round!==observedRound) {observedRound=round;napStarted=now;}
     const fake=phase==='waiting'&&!reduceMotion?fakeNapPose(now-napStarted):fakeNapPose(-1);
     const sentBack=phase==='early';
-    const follow=pose.travel*(sentBack?.25:1);
+    const follow=pose.follow??pose.travel*(sentBack?.25:1);
     const shoo=pose.shoo||0;
     camera.position.lerpVectors(floorView,seatView,follow);
     camera.position.y+=pose.lift*.125;
+    // Swing outward very slightly so the long whippet silhouette reads in flight.
+    camera.position.x-=pose.lift*.48;
+    camera.position.y-=pose.impact ? pose.impact*.043 : 0;
     const p=pose.progress??(phase==='won'?1:0);
     const curl=pose.curl||0;
     camera.position.y+=curl*.30;
@@ -455,7 +458,8 @@ export function createRoom(T, canvas, reduceMotion) {
     camera.lookAt(aim);
     camera.updateMatrixWorld();
     dog.position.lerpVectors(start,cushionTop,pose.travel);
-    dog.position.y+=pose.lift*.59;
+    dog.position.y+=pose.lift*(pose.leap ? .68 : .59);
+    if(pose.impact) dog.position.y-=pose.impact*.034;
     if(pose.detour) {
       const target=pose.detour==='mug'?mugTarget:biscuitTarget;
       dog.position.lerp(target,scamper.reach);
@@ -537,7 +541,7 @@ export function createRoom(T, canvas, reduceMotion) {
     }
     const burst=pose.contact??1;
     const landing=!reduceMotion&&phase==='won'&&burst<1;
-    const thump=landing?Math.sin(burst*Math.PI):0;
+    const thump=landing?(pose.impact??Math.sin(burst*Math.PI)):0;
     const waking=phase==='open'&&round;
     const wake=waking ? (reduceMotion?1:T.MathUtils.smoothstep((now-round.openAt)/335,0,1)) : 0;
     const nap=phase==='idle'||phase==='waiting'?1:winding?1-cue*.25:waking?1-wake:
@@ -546,7 +550,7 @@ export function createRoom(T, canvas, reduceMotion) {
     trophyBiscuit.visible=dropped;
     poseKaspi({
       nap:Math.max(nap,curl*.34), curl, alert:winding?.45+cue*.55:phase==='waiting'?.11+fake.peek*.86:phase==='idle'?.20:0,
-      crouch:wake*.33+thump*.40,jump:pose.lift,stretch:pose.lift,rest:turn*.88,
+      crouch:wake*.33+(pose.leap?0:thump*.40),jump:pose.leap?0:pose.lift,stretch:pose.lift,rest:turn*.88,leap:pose.leap,
       tilt:sentBack?.78*(1-pose.travel):phase==='late'?-.55:turn*.64,
       tick:reduceMotion?0:now/1000,sniff:scamper.taste*(pose.detour==='biscuit'?-.63:1.55),
       gait:reduceMotion?0:scamper.pace,step:pose.steps?(pose.steps+pawWork*.29):scamper.step,
@@ -555,7 +559,7 @@ export function createRoom(T, canvas, reduceMotion) {
       peek:fake.peek,yawn:fake.yawn,tailTell:fake.tail,pawWork,nuzzle:Math.sin(nudge*Math.PI),sip,shake:reduceMotion?0:shake,
       loot:pose.detour&&scamper.gotLoot?pose.detour:looted&&!dropped?(stage===1?'mug':'biscuit'):null,
     });
-    cushion.scale.y=1-thump*.16-pawWork*.027;
+    cushion.scale.y=1-thump*.23-pawWork*.027;
     toy.position.x=.08-nudge*.91-curl*.12;
     toy.position.z=.08+nudge*.17+curl*.048;
     toy.position.y=.682+thump*.08+Math.sin(nudge*Math.PI)*.052+curl*.022+Math.sin(curl*Math.PI)*.035;

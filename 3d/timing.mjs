@@ -28,18 +28,46 @@ export function shooPose(t) {
   return {travel,lift,shoo:wave};
 }
 
+const unit=x=>Math.max(0,Math.min(1,x));
+const smooth01=x=>{const p=unit(x);return p*p*(3-2*p);};
+
+export const pounceBeats=Object.freeze({launch:.081, front:.425, rear:.49, settle:.63});
+
+export function pouncePose(t) {
+  const {launch,front,rear,settle}=pounceBeats;
+  if(t<launch) {
+    // All four feet remain on the rug while the haunches compress.
+    const load=Math.sin(Math.PI*unit(t/launch))**1.25;
+    return {travel:0,lift:0,follow:0,leap:{load}};
+  }
+  if(t<front) {
+    const x=unit((t-launch)/(front-launch));
+    const arc=4*x*(1-x);
+    const travel=.935*(x+.085*Math.sin(Math.PI*x));
+    const reach=smooth01(x/.33)*(1-.55*smooth01((x-.80)/.20));
+    return {travel,lift:arc*.92,follow:smooth01(travel),leap:{
+      pitch:(.55-x)*Math.sin(Math.PI*x)*1.80-.16*smooth01((x-.68)/.32),
+      kick:smooth01(x/.13)*(1-smooth01((x-.22)/.43)),
+      tuck:smooth01((x-.20)/.34)*(1-smooth01((x-.86)/.20))+.40*smooth01((x-.74)/.26),
+      reach,
+    }};
+  }
+  const brake=smooth01((t-front)/(rear-front));
+  const contact=unit((t-front)/(settle-front));
+  const impact=.64*Math.sin(contact*Math.PI)**1.25+.36*Math.sin(brake*Math.PI);
+  return {travel:.935+.065*brake,lift:0,follow:smooth01(.935+.065*brake),contact,impact,leap:{
+    pitch:-.16*(1-brake),reach:.45*(1-brake),tuck:.4*(1-brake),absorb:impact,
+  }};
+}
+
 export function cuddlePose(value) {
   const t=Math.max(0,Math.min(1,value));
-  const takeoff=.47;
-  if(t<takeoff) {
-    const progress=t/takeoff;
-    return {...jumpPose(progress),progress,curl:0};
-  }
-  const smooth=(a,b)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u);};
+  const leap=pouncePose(t);
+  const smooth=(a,b)=>smooth01((t-a)/(b-a));
   const turn=smooth(.52,.70);
   const pawWindow=smooth(.58,.65)*(1-smooth(.73,.80));
   const nudge=smooth(.69,.78), curl=smooth(.75,1);
-  return {travel:1,lift:0,progress:1,curl,contact:Math.min(1,(t-takeoff)/.17),
+  return {...leap,progress:leap.travel,curl,
     turn, pawWindow, steps:turn*.87, nudge, snooze:smooth(.87,1)};
 
 }

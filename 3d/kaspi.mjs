@@ -213,23 +213,25 @@ export function createKaspi(T) {
     bodyVertices.needsUpdate=true;
     // The faceted shader derives its normals from the deformed triangles.
   }
-  function animate({nap=0,alert=0,crouch=0,jump=0,stretch=0,rest=0,tilt=0,tick=0,curl=0,sniff=0,gait=0,step=0,loot=null,sneak=0,pointer=0,snap=0,recoil=0,peek=0,yawn=0,tailTell=0,pawWork=0,nuzzle=0,sip=0,shake=0}) {
+  function animate({nap=0,alert=0,crouch=0,jump=0,stretch=0,rest=0,tilt=0,tick=0,curl=0,sniff=0,gait=0,step=0,loot=null,sneak=0,pointer=0,snap=0,recoil=0,peek=0,yawn=0,tailTell=0,pawWork=0,nuzzle=0,sip=0,shake=0,leap=null}) {
     curlBody(curl);
+    const {load=0,pitch=0,kick=0,tuck=0,reach=0,absorb=0}=leap||{};
     const breath=Math.sin(tick*3.7)*(nap+curl*.7)*.008;
-    const drop=.263*nap+.115*crouch+.149*rest+gait*.029+sneak*.103;
+    const drop=.263*nap+.115*crouch+.125*load+.115*absorb+.149*rest+gait*.029+sneak*.103;
     spine.position.y=-drop+stretch*.043+breath+Math.sin(step*Math.PI*4)*gait*.019;
     spine.rotation.z=Math.sin(step*Math.PI*2)*gait*.075;
     foamBeard.visible=loot==='mug';
     carriedBiscuit.visible=loot==='biscuit';
     carriedBiscuit.rotation.z=Math.sin(step*Math.PI*2)*gait*.11;
-    spine.rotation.x=-stretch*.15+rest*.10+nap*.047-sneak*.15+recoil*.24;
+    spine.rotation.x=(leap?pitch:-stretch*.15)+rest*.10+nap*.047-sneak*.15+recoil*.24;
+    spine.scale.set(1+.040*(load+absorb),1-.096*(load+absorb),1+.076*(reach+kick)-.059*load);
     curve(neck.position,0,.554-nap*.089-curl*.053,-.306,curl);
     curve(collar.position,0,.609-curl*.053,-.348,curl);
     collar.rotation.y=(-.348+.04)*curl/.296;
     curve(tag.position,.037,.583-curl*.053,-.440,curl);
     neck.rotation.y=(-.306+.04)*curl/.296;
     neck.rotation.x=crouch*.24+rest*.31+nap*(-.90+alert*.54)-curl*.88+sniff*.28+Math.sin(tick*2.6)*.021;
-    neck.rotation.x+=sneak*.36-snap*.30+recoil*.39+yawn*.27-nuzzle*.22;
+    neck.rotation.x+=sneak*.36-snap*.30+recoil*.39+yawn*.27-nuzzle*.22-pitch*.35+absorb*.23-load*.16;
     head.rotation.x=nap*.30+curl*.23+Math.sin(step*Math.PI*4)*gait*.075+snap*.26-recoil*.25+nuzzle*.17;
     jaw.rotation.x=-snap*.50-yawn*.62-sip*.30;
     tongue.position.z=-.103-sip*.072;
@@ -238,12 +240,12 @@ export function createKaspi(T) {
     head.scale.set(1+recoil*.045,1-snap*.08,1+snap*.095);
     head.rotation.y=tilt*.69+nap*.12-curl*.35+pointer*.23-peek*.40+shake*.34;
     head.rotation.z=tilt*.15-nap*.09+shake*.24;
-    ears[0].rotation.set(-.08-nap*.16+alert*.28,0,.29+nap*.27-alert*.33+Math.sin(tick*3.1)*.059);
-    ears[1].rotation.set(-.35-nap*.14,0,-1.00-stretch*.17+recoil*.45);
+    ears[0].rotation.set(-.08-nap*.16+alert*.28+stretch*.56,0,.29+nap*.27-alert*.33+Math.sin(tick*3.1)*.059);
+    ears[1].rotation.set(-.35-nap*.14,0,-1.00-stretch*.37+recoil*.45);
     for(let i=0;i<2;i++) lids[i].scale.y=(1-nap*(i?.43:.76)+nap*alert*(i?.33:.65))*(1-curl*.91)*(1-yawn*.68);
     curve(tail.position,0,.452,.403,curl);
     tail.rotation.y=Math.sin(tick*(loot?17:rest?7:4.5))*((loot?.70:rest?.55:.25)+gait*.24)*(1-nap*.85)*(1-curl)+jump*.25+curl*2.17+Math.sin(tick*31)*tailTell*.31;
-    tail.rotation.x=jump*.42-rest*.12-nap*.29+recoil*.47;
+    tail.rotation.x=jump*.42-rest*.12-nap*.29+recoil*.47+kick*.61-tuck*.33+load*.25;
     // The tip lags behind the base instead of wagging like a rigid stick.
     const whip=(.040+(loot?.063:0))*Math.min(1,gait+recoil+(loot?.8:0))*(1-curl);
     tailA.copy(points[0]);
@@ -266,6 +268,19 @@ export function createKaspi(T) {
       a.set(side*.115,.409-drop,z);
       b.set(spread,.188-drop*.37+jump*(front?.152:.107)-nap*.049,z+(front?.027:-.060)+jump*(front?-.139:.09)+rest*(front?-.193:.10)+nap*(front?-.102:.018));
       c.set(spread,.041+jump*(front?.159:.21),z+(front?-.036:.027)+jump*(front?-.228:.222)+rest*(front?-.278:.138)+nap*(front?-.283:-.130));
+      if(leap) {
+        a.y-=z*pitch;
+        if(front) {
+          b.z-=reach*.12;b.y+=reach*.065-absorb*.025;
+          c.z-=reach*.29;c.y+=reach*.053*(1-tuck);
+          // The forward paw reaches first; the other follows on the next beat.
+          c.y+=side===1?reach*.064:0;
+        } else {
+          b.z+=kick*.12-tuck*.080;b.y+=tuck*.12;
+          c.z+=kick*.31-tuck*.21;c.y+=tuck*.24;
+          b.z-=load*.09;b.y-=load*.048;
+        }
+      }
       if(front&&side===1) {
         b.y+=pointer*.059;c.y+=pointer*.139;
         b.z-=pointer*.041;c.z-=pointer*.074;
